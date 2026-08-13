@@ -7,7 +7,7 @@
 - Luca Meira Altoé
 - Miguel Victor de Moraes Horcel
 - Pedro Henrique de Oliveira Frigeri
-
+ 
 ## Curso
 
 Engenharia de Software
