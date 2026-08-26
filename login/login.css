@@ -1,0 +1,57 @@
+body {
+    background-color: #111827;
+    color: #F9FAFB;
+    font-family: Arial;
+    text-align: center;
+}
+
+#sistema {
+    background-color: #1D4ED8;
+    color: #F9FAFB;
+    margin: 30px 180px 20px 180px;
+    padding: 20px 20px 20px 20px;
+    border-radius: 10px;
+}
+
+#titulo-sistema {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.caixa-login {
+    background-color: #1F2937;
+    border-width: thin;
+    border-color: #374151;
+    border-style: solid;
+    margin: 20px 280px 20px 280px;
+    padding: 20px 30px 30px 30px;
+    border-radius: 10px;
+    box-shadow: 0px 5px 15px #000000;
+}
+
+.titulo-login {
+    color: #2563EB;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.campo {
+    background-color: #111827;
+    color: #9CA3AF;
+    border-width: thin;
+    border-color: #374151;
+    border-style: solid;
+    margin: 5px 20px 20px 20px;
+    padding: 10px 10px 10px 10px;
+    text-align: left;
+    border-radius: 5px;
+}
+
+.botao {
+    background-color: #2563EB;
+    color: #F9FAFB;
+    font-weight: bold;
+    margin: 20px 80px 0px 80px;
+    padding: 10px 10px 10px 10px;
+    border-radius: 5px;
+}
