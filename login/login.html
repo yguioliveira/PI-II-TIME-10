@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerenciador de Demandas - Login</title>
     <link rel="stylesheet" href="login.css">
 </head>
@@ -18,13 +19,33 @@
 
         <h2 class="titulo-login">Login</h2>
 
-        <p>Usuário ou e-mail</p>
-        <div class="campo">Digite seu usuário ou e-mail</div>
+        <form class="formulario-login">
 
-        <p>Senha</p>
-        <div class="campo">Digite sua senha</div>
+            <div class="campo">
+                <label for="usuario">Usuário ou e-mail</label>
 
-        <div class="botao">Entrar</div>
+                <input
+                    type="text"
+                    id="usuario"
+                    placeholder="Digite seu usuário ou e-mail"
+                >
+            </div>
+
+            <div class="campo">
+                <label for="senha">Senha</label>
+
+                <input
+                    type="password"
+                    id="senha"
+                    placeholder="Digite sua senha"
+                >
+            </div>
+
+            <a href="../dashboard/dashboard.html" class="botao">
+                Entrar
+            </a>
+
+        </form>
 
     </div>
 

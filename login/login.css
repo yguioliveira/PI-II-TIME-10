@@ -1,57 +1,101 @@
 body {
+    margin: 0;
+    padding: 20px;
     background-color: #111827;
     color: #F9FAFB;
-    font-family: Arial;
-    text-align: center;
+    font-family: Arial, sans-serif;
 }
+
+/* CABEÇALHO */
 
 #sistema {
     background-color: #1D4ED8;
     color: #F9FAFB;
-    margin: 30px 180px 20px 180px;
-    padding: 20px 20px 20px 20px;
+    width: 90%;
+    margin: 20px auto 30px auto;
+    padding: 30px;
+    text-align: center;
     border-radius: 10px;
+    box-sizing: border-box;
 }
 
 #titulo-sistema {
     font-size: 28px;
-    font-weight: bold;
+    margin: 0 0 10px 0;
 }
+
+#sistema p {
+    margin: 0;
+}
+
+/* CAIXA DE LOGIN */
 
 .caixa-login {
     background-color: #1F2937;
-    border-width: thin;
-    border-color: #374151;
-    border-style: solid;
-    margin: 20px 280px 20px 280px;
-    padding: 20px 30px 30px 30px;
+    width: 70%;
+    margin: 0 auto;
+    padding: 30px;
+    border: 1px solid #374151;
     border-radius: 10px;
-    box-shadow: 0px 5px 15px #000000;
+    box-sizing: border-box;
 }
+
+/* TÍTULO */
 
 .titulo-login {
     color: #2563EB;
     font-size: 24px;
-    font-weight: bold;
+    text-align: center;
+    margin: 0 0 30px 0;
 }
+
+/* FORMULÁRIO */
+
+.formulario-login {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* CAMPOS */
 
 .campo {
-    background-color: #111827;
-    color: #9CA3AF;
-    border-width: thin;
-    border-color: #374151;
-    border-style: solid;
-    margin: 5px 20px 20px 20px;
-    padding: 10px 10px 10px 10px;
-    text-align: left;
-    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
-.botao {
-    background-color: #2563EB;
+.campo label {
     color: #F9FAFB;
     font-weight: bold;
-    margin: 20px 80px 0px 80px;
-    padding: 10px 10px 10px 10px;
-    border-radius: 5px;
+}
+
+.campo input {
+    background-color: #111827;
+    color: #F9FAFB;
+    padding: 12px;
+    border: 1px solid #374151;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.campo input::placeholder {
+    color: #9CA3AF;
+}
+
+/* BOTÃO */
+
+.botao {
+    display: block;
+    background-color: #2563EB;
+    color: #F9FAFB;
+    padding: 12px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 6px;
+}
+
+.botao:hover {
+    background-color: #1D4ED8;
 }
