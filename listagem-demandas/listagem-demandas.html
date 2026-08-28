@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Listagem de Demandas</title>
+    <link rel="stylesheet" href="listagem-demandas.css">
+</head>
+
+<body>
+
+    <div class="pagina">
+
+        <div class="menu">
+
+          <h3>MENU</h3>
+
+          <a href="../dashboard/dashboard.html">Dashboard</a>
+
+          <a href="listagem-demandas.html" class="selecionado">Demandas</a>
+
+          <a href="../login/login.html" class="sair">Sair</a>
+
+        </div>
+
+        <main>
+
+            <h2>Listagem de Demandas</h2>
+
+            <p class="subtitulo">
+                Organize e acompanhe as demandas de desenvolvimento
+            </p>
+
+
+            <div class="cabecalho">
+
+                <div>
+                    <h3>Demandas cadastradas</h3>
+                </div>
+
+                <a href="../cadastro-demanda/cadastro-demanda.html" class="botao">
+                    Nova Demanda
+                </a>
+
+            </div>
+
+
+            <div class="resumo">
+
+                <div class="card">
+                    <p>Total</p>
+                    <h3>01</h3>
+                </div>
+
+                <div class="card">
+                    <p>Abertas</p>
+                    <h3>00</h3>
+                </div>
+
+                <div class="card">
+                    <p>Em Andamento</p>
+                    <h3>01</h3>
+                </div>
+
+                <div class="card">
+                    <p>Críticas</p>
+                    <h3>00</h3>
+                </div>
+
+            </div>
+
+
+            <div class="bloco">
+
+                <h3>Filtros e Busca</h3>
+
+                <p class="texto">
+                    Utilize os campos abaixo para encontrar uma demanda.
+                </p>
+
+                <form>
+
+                    <div class="campo">
+                        <label for="busca">
+                            Buscar por título ou descrição
+                        </label>
+
+                        <input
+                            type="text"
+                            id="busca"
+                            placeholder="Ex.: Login, API, Documentação"
+                        >
+                    </div>
+
+
+                    <div class="campo">
+                        <label for="status">
+                            Status
+                        </label>
+
+                        <select id="status">
+                            <option>Todos</option>
+                            <option>Aberta</option>
+                            <option>Em andamento</option>
+                            <option>Em revisão</option>
+                            <option>Concluída</option>
+                            <option>Cancelada</option>
+                        </select>
+                    </div>
+
+
+                    <div class="campo">
+                        <label for="prioridade">
+                            Prioridade
+                        </label>
+
+                        <select id="prioridade">
+                            <option>Todas</option>
+                            <option>Crítica</option>
+                            <option>Alta</option>
+                            <option>Média</option>
+                            <option>Baixa</option>
+                        </select>
+                    </div>
+
+
+                    <div class="campo">
+                        <label for="tipo">
+                            Tipo
+                        </label>
+
+                        <select id="tipo">
+                            <option>Todos</option>
+                            <option>Tarefa</option>
+                            <option>Defeito</option>
+                            <option>Teste</option>
+                            <option>Melhoria</option>
+                            <option>Documentação</option>
+                        </select>
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <div class="bloco tabela">
+
+                <h3>Demandas cadastradas</h3>
+
+                <p class="texto">
+                    Exibindo 1 demanda encontrada.
+                </p>
+
+
+                <table>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Título</th>
+                        <th>Projeto</th>
+                        <th>Tipo</th>
+                        <th>Prioridade</th>
+                        <th>Criador</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+
+                    <tr>
+
+                        <td>000</td>
+
+                        <td>
+                            Demanda Teste
+                        </td>
+
+                        <td>
+                            TesteWeb
+                        </td>
+
+                        <td>
+                            Teste
+                        </td>
+
+                        <td>
+                            Baixa
+                        </td>
+
+                        <td>
+                            Desenvolvedor
+                        </td>
+
+                        <td>
+                            Em Andamento
+                        </td>
+
+                        <td>
+                            <a href="../detalhes-demandas/detalhes-demanda.html" class="acao">
+                                Detalhes
+                            </a>
+
+                            <a href="../edicao-demanda/edicao-demanda.html" class="acao">
+                                Editar
+                            </a>
+
+                            <a href="#" class="cancelar">
+                                Cancelar
+                            </a>
+                        </td>
+
+                    </tr>
+
+                </table>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>
