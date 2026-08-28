@@ -1,0 +1,163 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #111827;
+    color: #F9FAFB;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.pagina {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* MENU */
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    background-color: #1F2937;
+    width: 220px;
+    min-height: 100vh;
+    padding: 25px 18px;
+    border-right: 1px solid #374151;
+}
+
+.menu h3 {
+    color: #9CA3AF;
+    font-size: 13px;
+    margin: 0 0 18px;
+}
+
+.menu a {
+    display: block;
+    color: #F9FAFB;
+    text-decoration: none;
+    padding: 12px;
+    margin-bottom: 6px;
+    border-radius: 6px;
+}
+
+.menu a:hover {
+    background-color: #1D4ED8;
+}
+
+.menu .selecionado {
+    background-color: #2563EB;
+}
+
+/* SAIR */
+
+.menu .sair {
+    margin-top: auto;
+    background-color: #DC2626;
+}
+
+.menu .sair:hover {
+    background-color: #B91C1C;
+}
+
+/* CONTEÚDO */
+
+main {
+    padding: 35px;
+    width: 100%;
+}
+
+main h2 {
+    font-size: 28px;
+    margin: 0 0 10px;
+}
+
+.subtitulo {
+    color: #9CA3AF;
+    margin-bottom: 25px;
+}
+
+/* CABEÇALHO */
+
+.cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+/* BOTÃO VOLTAR */
+
+.botao-voltar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #1F2937;
+    border: 1px solid #374151;
+    color: #F9FAFB;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 12px 20px;
+    border-radius: 5px;
+    box-shadow: 0 5px 15px #000000;
+}
+
+.botao-voltar:hover {
+    background-color: #2563EB;
+}
+
+/* CAIXAS */
+
+.caixa {
+    background-color: #1F2937;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 15px #000000;
+}
+
+.caixa h3 {
+    margin: 0 0 15px;
+    font-size: 19px;
+}
+
+.caixa p {
+    color: #9CA3AF;
+}
+
+.informacao {
+    color: #F9FAFB !important;
+    margin-bottom: 15px;
+}
+
+/* BOTÕES */
+
+.botao {
+    display: inline-block;
+    background-color: #2563EB;
+    color: #F9FAFB;
+    text-decoration: none;
+    padding: 12px 18px;
+    margin-top: 10px;
+    margin-right: 10px;
+    border-radius: 6px;
+    font-weight: bold;
+    box-shadow: 0 5px 10px #000000;
+}
+
+.botao:hover {
+    background-color: #1D4ED8;
+}
+
+/* HISTÓRICO */
+
+ol {
+    padding-left: 20px;
+}
+
+ol li {
+    margin-bottom: 10px;
+    color: #9CA3AF;
+}
