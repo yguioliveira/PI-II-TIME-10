@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Cadastro de Demanda</title>
+    <link rel="stylesheet" href="cadastro-demanda.css">
+</head>
+
+<body>
+
+    <div class="pagina">
+
+        <div class="menu">
+
+            <h3>MENU</h3>
+
+            <a href="../dashboard/dashboard.html">Dashboard</a>
+            <a href="../listagem-demandas/listagem-demandas.html" class="selecionado">Demandas</a>
+
+            <a href="../login/login.html" class="sair">Sair</a>
+
+        </div>
+
+        <main>
+
+            <div class="cabecalho">
+
+                <div>
+                    <h1>Cadastrar demanda</h1>
+
+                    <p>
+                        Preencha os dados para registrar uma nova atividade do projeto.
+                    </p>
+                </div>
+
+                <a class="voltar" href="../listagem-demandas/listagem-demandas.html">
+                    Voltar
+                </a>
+
+            </div>
+
+            <div class="status">
+                Status inicial: Aberta
+            </div>
+
+            <div class="caixa">
+
+                <h2>Dados básicos</h2>
+
+                <p class="descricao">
+                    Identifique a demanda e vincule-a a um projeto.
+                </p>
+
+                <form>
+
+                    <div class="campo campo-largo">
+
+                        <label for="titulo">Título *</label>
+
+                        <input
+                            type="text"
+                            id="titulo"
+                            placeholder="Ex.: Corrigir erro no login"
+                        >
+
+                    </div>
+
+                    <div class="campo campo-largo">
+
+                        <label for="descricao">Descrição *</label>
+
+                        <textarea
+                            id="descricao"
+                            placeholder="Descreva o que precisa ser realizado, corrigido ou melhorado."
+                        ></textarea>
+
+                    </div>
+
+                    <div class="campo">
+
+                        <label for="projeto">Projeto associado *</label>
+
+                        <select id="projeto">
+
+                            <option>Selecione o projeto</option>
+                            <option>TesteWeb</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="campo">
+
+                        <label for="tipo">Tipo da demanda *</label>
+
+                        <select id="tipo">
+
+                            <option>Selecione o tipo</option>
+                            <option>Tarefa</option>
+                            <option>Defeito</option>
+                            <option>Teste</option>
+                            <option>Melhoria</option>
+                            <option>Documentação</option>
+
+                        </select>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div class="caixa">
+
+                <h2>Planejamento e responsável</h2>
+
+                <p class="descricao">
+                    Defina a urgência, a pessoa responsável e o prazo previsto.
+                </p>
+
+                <form>
+
+                    <div class="campo">
+
+                        <label for="prioridade">Prioridade *</label>
+
+                        <select id="prioridade">
+
+                            <option>Selecione a prioridade</option>
+                            <option>Crítica</option>
+                            <option>Alta</option>
+                            <option>Média</option>
+                            <option>Baixa</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="campo">
+
+                        <label for="responsavel">Responsável</label>
+
+                        <select id="responsavel">
+
+                            <option>Não atribuir agora</option>
+                            <option>Desenvolvedor</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="campo">
+
+                        <label for="prazo">Prazo de finalização</label>
+
+                        <input
+                            type="date"
+                            id="prazo"
+                        >
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div class="aviso">
+
+                <p>
+                    Importante: toda demanda é criada com status Aberta.
+                    A data de prazo não pode ser um feriado nacional.
+                </p>
+
+            </div>
+
+            <div class="acoes">
+
+                <a class="botao" href="../listagem-demandas/listagem-demandas.html">
+                    Cadastrar demanda
+                </a>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>
