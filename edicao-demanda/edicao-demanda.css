@@ -102,3 +102,112 @@ main {
 .voltar:hover {
     background-color: #2563EB;
 }
+
+/* STATUS */
+
+.status {
+    display: inline-block;
+    color: #FDE68A;
+    background-color: #1F2937;
+    border: 1px solid #F59E0B;
+    padding: 10px 15px;
+    margin-bottom: 20px;
+    border-radius: 6px;
+}
+
+/* CAIXAS */
+
+.caixa {
+    background-color: #1F2937;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 15px #000000;
+}
+
+.caixa h2 {
+    font-size: 20px;
+    margin: 0 0 8px;
+}
+
+.caixa p {
+    color: #9CA3AF;
+}
+
+.descricao {
+    margin-bottom: 20px;
+}
+
+.informacao {
+    color: #F9FAFB !important;
+    margin-bottom: 15px;
+}
+
+/* FORMULÁRIO */
+
+form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.campo {
+    width: 31%;
+}
+
+.campo-largo {
+    width: 100%;
+}
+
+.campo label {
+    display: block;
+    color: #9CA3AF;
+    font-weight: bold;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+    width: 100%;
+    background-color: #111827;
+    color: #F9FAFB;
+    border: 1px solid #374151;
+    border-radius: 6px;
+    padding: 12px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.campo textarea {
+    height: 90px;
+    resize: vertical;
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+    outline: 2px solid #2563EB;
+}
+
+/* BOTÃO */
+
+.acoes {
+    text-align: right;
+}
+
+.botao {
+    display: inline-block;
+    background-color: #2563EB;
+    color: #F9FAFB;
+    text-decoration: none;
+    padding: 12px 18px;
+    border-radius: 6px;
+    font-weight: bold;
+    box-shadow: 0 5px 10px #000000;
+}
+
+.botao:hover {
+    background-color: #1D4ED8;
+}
