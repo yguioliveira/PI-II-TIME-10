@@ -1,3 +1,9 @@
+/*
+    Autor: Miguel Horcel
+    Projeto: Sistema de Acompanhamento de Demandas
+    Arquivo: cadastro-demanda.css
+*/
+
 * {
     box-sizing: border-box;
 }
@@ -107,9 +113,9 @@ main {
 
 .status {
     display: inline-block;
-    color: #FDE68A;
+    color: #60A5FA;
     background-color: #1F2937;
-    border: 1px solid #F59E0B;
+    border: 1px solid #2563EB;
     padding: 10px 15px;
     margin-bottom: 20px;
     border-radius: 6px;
@@ -131,17 +137,9 @@ main {
     margin: 0 0 8px;
 }
 
-.caixa p {
-    color: #9CA3AF;
-}
-
 .descricao {
+    color: #9CA3AF;
     margin-bottom: 20px;
-}
-
-.informacao {
-    color: #F9FAFB !important;
-    margin-bottom: 15px;
 }
 
 /* FORMULÁRIO */
@@ -191,21 +189,40 @@ form {
     outline: 2px solid #2563EB;
 }
 
-/* BOTÃO */
+/* AVISO */
+
+.aviso {
+    background-color: #1F2937;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 15px #000000;
+}
+
+.aviso p {
+    color: #9CA3AF;
+    margin: 0;
+}
+
+/* AÇÕES */
 
 .acoes {
     text-align: right;
 }
 
-.botao {
+.acoes a {
     display: inline-block;
-    background-color: #2563EB;
-    color: #F9FAFB;
     text-decoration: none;
+    color: #F9FAFB;
     padding: 12px 18px;
+    margin-left: 10px;
     border-radius: 6px;
     font-weight: bold;
-    box-shadow: 0 5px 10px #000000;
+}
+
+.botao {
+    background-color: #2563EB;
 }
 
 .botao:hover {
