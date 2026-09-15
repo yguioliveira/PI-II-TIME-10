@@ -1,0 +1,330 @@
+# Design da Interface
+
+## 1. Objetivo
+
+Este documento registra os padrões visuais identificados na implementação atual do frontend do Sistema de Acompanhamento de Demandas de Desenvolvimento.
+
+Os padrões descritos aqui deverão servir como **base visual para as próximas telas e funcionalidades do projeto**, mantendo uma identidade consistente durante a evolução da aplicação.
+
+A documentação foi elaborada a partir dos arquivos HTML e CSS presentes na versão atual do repositório.
+
+---
+
+## 2. Direção Visual
+
+A interface atual segue uma proposta de **dashboard/aplicação administrativa**, com foco em organização das informações, navegação lateral e destaque visual para ações e dados importantes.
+
+O design utiliza uma identidade predominantemente escura, com elementos de destaque em azul e superfícies diferenciadas por tons de fundo.
+
+A intenção é manter essa linguagem visual nas próximas etapas do projeto.
+
+---
+
+## 3. Paleta de Cores e Variáveis Globais
+
+As cores abaixo representam a paleta atual do projeto. Elas estão centralizadas no arquivo `frontend/css/variaveis.css` para evitar repetição de valores nos arquivos CSS de cada tela.
+
+| Uso principal | Variável | Cor |
+| --- | --- | --- |
+| Preto para sombras | `--cor-preta` | `#000000` |
+| Fundo da página | `--cor-fundo` | `#111827` |
+| Superfícies e cards | `--cor-superficie` | `#1F2937` |
+| Superfície em interação | `--cor-superficie-hover` | `#243044` |
+| Azul principal | `--cor-azul-principal` | `#2563EB` |
+| Azul de interação | `--cor-azul-hover` | `#1D4ED8` |
+| Azul claro | `--cor-azul-claro` | `#60A5FA` |
+| Bordas | `--cor-borda` | `#374151` |
+| Texto principal | `--cor-texto` | `#F9FAFB` |
+| Texto secundário | `--cor-texto-secundario` | `#9CA3AF` |
+| Texto suave | `--cor-texto-suave` | `#D1D5DB` |
+| Botão de saída | `--cor-sair` | `#DC2626` |
+| Ação de cancelamento | `--cor-cancelar` | `#991B1B` |
+| Cancelamento em interação | `--cor-cancelar-hover` | `#B91C1C` |
+| Vermelho escuro | `--cor-vermelho-escuro` | `#7F1D1D` |
+| Erro de validação | `--cor-erro` | `#FCA5A5` |
+| Alerta | `--cor-alerta` | `#F59E0B` |
+| Aviso | `--cor-aviso` | `#FDE68A` |
+
+A folha global também define os valores reutilizáveis abaixo:
+
+- `--sombra-media` e `--sombra-grande`;
+- `--arredondamento-pequeno`, `--arredondamento-medio`, `--arredondamento-grande` e `--arredondamento-login`.
+
+Para utilizar uma variável em qualquer CSS, basta escrever, por exemplo:
+
+```css
+background-color: var(--cor-azul-principal);
+color: var(--cor-texto);
+```
+
+Todas as páginas HTML carregam `variaveis.css` antes da folha de estilo específica da tela. Dessa forma, novas páginas e componentes devem reutilizar essas variáveis sempre que possível.
+
+---
+
+## 4. Tipografia
+
+Os arquivos CSS atuais definem as famílias tipográficas utilizadas pela interface:
+
+- `Arial, Helvetica, sans-serif`
+- `Arial, sans-serif`
+
+A tipografia deverá permanecer consistente entre as telas, utilizando hierarquia visual por meio de tamanho, peso e espaçamento.
+
+---
+
+## 5. Estrutura Geral das Telas
+
+As telas atuais estão organizadas em uma estrutura de aplicação composta por:
+
+- Área de navegação lateral;
+- Área principal de conteúdo;
+- Cabeçalho e títulos de seção;
+- Cards e blocos de informação;
+- Formulários;
+- Botões e ações;
+- Listagens e informações relacionadas às demandas.
+
+A estrutura deve ser preservada como padrão para novas telas, evitando mudanças visuais desnecessárias entre funcionalidades.
+
+---
+
+## 6. Navegação Lateral
+
+O menu lateral é um dos principais elementos de identidade da aplicação.
+
+Ele deve:
+
+- Permanecer visualmente consistente entre as páginas internas;
+- Facilitar o acesso às principais áreas do sistema;
+- Destacar visualmente a seção atualmente selecionada;
+- Manter espaçamento e hierarquia semelhantes aos já utilizados.
+
+Novas áreas adicionadas ao sistema deverão seguir o mesmo padrão visual do menu existente.
+
+---
+
+## 7. Dashboard e Cards
+
+O Dashboard utiliza blocos visuais para apresentar informações resumidas sobre as demandas.
+
+Os cards devem ser utilizados para:
+
+- Indicadores numéricos;
+- Resumos de status;
+- Prioridades;
+- Informações relevantes para acompanhamento das demandas.
+
+Os novos cards deverão preservar:
+
+- A hierarquia visual existente;
+- Os espaçamentos utilizados;
+- O padrão de bordas e arredondamentos;
+- A diferenciação entre fundo da página e superfície do card;
+- A utilização das cores da paleta definida.
+
+---
+
+## 8. Formulários
+
+As telas de cadastro e edição utilizam formulários como principal mecanismo de entrada de dados.
+
+Os campos devem manter:
+
+- Labels claramente identificadas;
+- Áreas de entrada visualmente destacadas;
+- Espaçamento consistente entre campos;
+- Botões de ação com hierarquia clara;
+- Estados de interação coerentes com a identidade visual;
+- Mensagens de validação claras, apresentadas próximas ao campo correspondente quando necessário.
+
+Novos formulários deverão reutilizar o padrão visual existente.
+
+---
+
+## 9. Botões e Ações
+
+Os botões devem apresentar uma hierarquia clara entre ações principais e secundárias.
+
+Como regra geral:
+
+- Ações principais devem receber maior destaque visual;
+- Ações secundárias devem utilizar menor destaque;
+- Ações de risco, como cancelamento, devem ser visualmente diferenciadas;
+- Estados de `hover` e interação devem preservar a identidade visual.
+
+Não deverão ser criados estilos de botão completamente diferentes para novas funcionalidades sem necessidade.
+
+---
+
+## 10. Listagens
+
+A tela de listagem de demandas apresenta as informações de maneira organizada para facilitar consulta e acompanhamento.
+
+As listagens deverão priorizar:
+
+- Leitura rápida;
+- Organização por colunas ou blocos;
+- Destaque para status e prioridade;
+- Separação visual entre registros;
+- Facilidade para acessar detalhes e ações da demanda.
+
+Filtros e buscas futuras deverão seguir o mesmo padrão visual da interface existente.
+
+---
+
+## 11. Status e Prioridades
+
+O sistema possui diferentes status e prioridades de demandas.
+
+A representação visual desses estados deverá manter consistência em todas as telas.
+
+### Status
+
+- Aberta
+- Em andamento
+- Em revisão
+- Concluída
+- Cancelada
+
+### Prioridades
+
+- Crítica
+- Alta
+- Média
+- Baixa
+
+Quando esses valores forem apresentados em cards, listagens ou detalhes, deverão possuir diferenciação visual suficiente para permitir identificação rápida, sem abandonar a paleta geral do sistema.
+
+---
+
+## 12. Detalhes e Edição
+
+As telas de detalhes e edição devem manter a mesma linguagem visual das demais páginas.
+
+A tela de detalhes deve priorizar:
+
+- Clareza das informações;
+- Organização dos dados da demanda;
+- Identificação do status e prioridade;
+- Visualização das informações relacionadas.
+
+A tela de edição deve manter a mesma estrutura visual dos formulários existentes, evitando criar uma experiência diferente para o usuário.
+
+---
+
+## 13. Login
+
+A tela de login possui identidade própria por ser o ponto de entrada da aplicação, mas deve manter a mesma linguagem visual geral do sistema.
+
+Os elementos principais são:
+
+- Identificação do sistema;
+- Campos de autenticação;
+- Botão de acesso;
+- Hierarquia visual simples;
+- Uso da paleta definida pelo projeto.
+
+---
+
+## 14. Bordas, Arredondamentos e Profundidade
+
+Os arquivos CSS atuais utilizam valores de `border-radius` e `box-shadow` para definir a aparência de componentes.
+
+### Border radius identificados
+
+- `10px`
+- `5px`
+- `6px`
+- `8px`
+
+### Sombras identificadas
+
+- `0 5px 10px #000000`
+- `0 5px 15px #000000`
+
+Esses padrões deverão ser reutilizados nos novos componentes para manter consistência visual.
+
+---
+
+## 15. Responsividade
+
+As interfaces deverão continuar sendo desenvolvidas considerando diferentes tamanhos de tela.
+
+Novas telas devem:
+
+- Evitar larguras fixas desnecessárias;
+- Adaptar conteúdo quando a largura disponível for reduzida;
+- Manter os elementos principais acessíveis;
+- Preservar a hierarquia visual;
+- Evitar quebra ou sobreposição de componentes.
+
+A responsividade deverá ser considerada desde a criação do componente, e não apenas como uma correção posterior.
+
+---
+
+## 16. Organização dos Arquivos de Estilo
+
+Na versão atual, cada tela possui seu arquivo CSS correspondente.
+
+Exemplo:
+
+```text
+frontend/
+├── css/
+│   ├── cadastro-demanda.css
+│   ├── dashboard.css
+│   ├── detalhes-demanda.css
+│   ├── edicao-demanda.css
+│   ├── listagem-demandas.css
+│   ├── login.css
+│   └── variaveis.css
+│
+├── js/
+│   └── login.js
+│
+└── pages/
+    ├── cadastro-demanda.html
+    ├── dashboard.html
+    ├── detalhes-demanda.html
+    ├── edicao-demanda.html
+    ├── listagem-demandas.html
+    └── login.html
+```
+
+A separação por tela facilita a manutenção e permite que cada página tenha suas regras específicas sem misturar estilos de diferentes funcionalidades.
+
+---
+
+## 17. Princípios para Novas Telas
+
+Durante a evolução do projeto, novas interfaces deverão seguir os seguintes princípios:
+
+1. Manter a identidade visual atual;
+2. Reutilizar cores já existentes;
+3. Manter a linguagem visual escura;
+4. Preservar o padrão de navegação;
+5. Utilizar componentes visuais consistentes;
+6. Manter espaçamentos e arredondamentos semelhantes;
+7. Priorizar clareza das informações;
+8. Desenvolver as interfaces pensando em responsividade;
+9. Evitar estilos isolados que não sejam reutilizáveis;
+10. Manter consistência entre todas as telas do sistema.
+
+---
+
+## 18. Estado Atual
+
+O design documentado neste arquivo representa a identidade visual da **fase atual do frontend**.
+
+As telas atualmente desenvolvidas são:
+
+- Login;
+- Dashboard;
+- Cadastro de Demanda;
+- Listagem de Demandas;
+- Detalhes da Demanda;
+- Edição de Demanda.
+
+Essa identidade visual, incluindo a reutilização das variáveis globais de estilo, será mantida como referência para o desenvolvimento das próximas funcionalidades do sistema.
+
+O documento deverá ser atualizado caso sejam estabelecidos novos padrões visuais ou alterações significativas na identidade da aplicação.
