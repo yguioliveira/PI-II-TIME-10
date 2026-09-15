@@ -1,0 +1,34 @@
+/*
+    Projeto: Sistema de Acompanhamento de Demandas
+    Arquivo: variaveis.css
+    Descrição: Cores, sombras e arredondamentos compartilhados pelo frontend.
+*/
+
+:root {
+    --cor-preta: #000000;
+    --cor-fundo: #111827;
+    --cor-azul-hover: #1D4ED8;
+    --cor-superficie: #1F2937;
+    --cor-superficie-hover: #243044;
+    --cor-azul-principal: #2563EB;
+    --cor-borda: #374151;
+    --cor-azul-claro: #60A5FA;
+    --cor-vermelho-escuro: #7F1D1D;
+    --cor-cancelar: #991B1B;
+    --cor-texto-secundario: #9CA3AF;
+    --cor-cancelar-hover: #B91C1C;
+    --cor-texto-suave: #D1D5DB;
+    --cor-sair: #DC2626;
+    --cor-alerta: #F59E0B;
+    --cor-texto: #F9FAFB;
+    --cor-aviso: #FDE68A;
+    --cor-erro: #FCA5A5;
+
+    --sombra-media: 0 5px 10px #000000;
+    --sombra-grande: 0 5px 15px #000000;
+
+    --arredondamento-pequeno: 5px;
+    --arredondamento-medio: 6px;
+    --arredondamento-grande: 8px;
+    --arredondamento-login: 10px;
+}
