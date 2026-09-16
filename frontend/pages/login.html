@@ -25,7 +25,7 @@
 
         <h2 class="titulo-login">Login</h2>
 
-        <form class="formulario-login">
+        <form class="formulario-login" id="formulario-login" novalidate>
 
             <div class="campo">
                 <label for="usuario">Usuário ou e-mail</label>
@@ -35,6 +35,7 @@
                     id="usuario"
                     placeholder="Digite seu usuário ou e-mail"
                 >
+                <span class="erro" id="erro-usuario"></span>
             </div>
 
             <div class="campo">
@@ -45,15 +46,27 @@
                     id="senha"
                     placeholder="Digite sua senha"
                 >
+                <span class="erro" id="erro-senha"></span>
+                <ul class="requisitos-senha" id="requisitos-senha">
+                    <li id="req-tamanho">Mínimo de 8 caracteres</li>
+                    <li id="req-maiuscula">Pelo menos 1 letra maiúscula</li>
+                    <li id="req-minuscula">Pelo menos 1 letra minúscula</li>
+                    <li id="req-numero">Pelo menos 1 número</li>
+                    <li id="req-especial">Pelo menos 1 caractere especial (!@#$%...)</li>
+                </ul>
             </div>
 
-            <a href="dashboard.html" class="botao">
+            <span class="erro erro-geral" id="erro-geral"></span>
+
+            <button type="submit" id="btn-entrar" class="botao">
                 Entrar
-            </a>
+            </button>
 
         </form>
 
     </div>
+
+    <script src="../js/login.js"></script>
 
 </body>
 
