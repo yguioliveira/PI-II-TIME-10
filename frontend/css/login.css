@@ -12,8 +12,6 @@ body {
     font-family: Arial, sans-serif;
 }
 
-/* CABEÇALHO */
-
 #sistema {
     background-color: #1D4ED8;
     color: #F9FAFB;
@@ -34,8 +32,6 @@ body {
     margin: 0;
 }
 
-/* CAIXA DE LOGIN */
-
 .caixa-login {
     background-color: #1F2937;
     width: 70%;
@@ -46,8 +42,6 @@ body {
     box-sizing: border-box;
 }
 
-/* TÍTULO */
-
 .titulo-login {
     color: #2563EB;
     font-size: 24px;
@@ -55,15 +49,11 @@ body {
     margin: 0 0 30px 0;
 }
 
-/* FORMULÁRIO */
-
 .formulario-login {
     display: flex;
     flex-direction: column;
     gap: 20px;
 }
-
-/* CAMPOS */
 
 .campo {
     display: flex;
@@ -89,19 +79,68 @@ body {
     color: #9CA3AF;
 }
 
-/* BOTÃO */
-
 .botao {
     display: block;
+    width: 100%;
     background-color: #2563EB;
     color: #F9FAFB;
     padding: 12px;
     text-align: center;
     text-decoration: none;
     font-weight: bold;
+    font-size: 16px;
+    font-family: inherit;
+    border: none;
     border-radius: 6px;
+    cursor: pointer;
 }
 
 .botao:hover {
     background-color: #1D4ED8;
+}
+
+.campo input.invalido {
+    border: 1px solid #EF4444;
+    background-color: #1F1315;
+}
+
+.campo input.valido {
+    border: 1px solid #22C55E;
+}
+
+.erro {
+    color: #F87171;
+    font-size: 13px;
+    min-height: 16px;
+    display: block;
+}
+
+.erro-geral {
+    text-align: center;
+    margin-top: -8px;
+}
+
+.requisitos-senha {
+    list-style: none;
+    margin: 6px 0 0 0;
+    padding: 0;
+    font-size: 12px;
+    color: #9CA3AF;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.requisitos-senha li::before {
+    content: "○ ";
+    color: #6B7280;
+}
+
+.requisitos-senha li.ok {
+    color: #22C55E;
+}
+
+.requisitos-senha li.ok::before {
+    content: "✓ ";
+    color: #22C55E;
 }
