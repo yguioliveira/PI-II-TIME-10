@@ -1,7 +1,7 @@
 /*
     Projeto: Sistema de Acompanhamento de Demandas
     Arquivo: variaveis.css
-    Descrição: Cores, sombras e arredondamentos compartilhados pelo frontend.
+    Descrição: Variáveis globais de cores, sombras e arredondamentos.
 */
 
 :root {
@@ -24,8 +24,8 @@
     --cor-aviso: #FDE68A;
     --cor-erro: #FCA5A5;
 
-    --sombra-media: 0 5px 10px #000000;
-    --sombra-grande: 0 5px 15px #000000;
+    --sombra-media: 0 5px 10px var(--cor-preta);
+    --sombra-grande: 0 5px 15px var(--cor-preta);
 
     --arredondamento-pequeno: 5px;
     --arredondamento-medio: 6px;

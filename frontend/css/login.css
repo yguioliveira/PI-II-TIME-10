@@ -7,19 +7,19 @@
 body {
     margin: 0;
     padding: 20px;
-    background-color: #111827;
-    color: #F9FAFB;
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
     font-family: Arial, sans-serif;
 }
 
 #sistema {
-    background-color: #1D4ED8;
-    color: #F9FAFB;
+    background-color: var(--cor-azul-hover);
+    color: var(--cor-texto);
     width: 90%;
     margin: 20px auto 30px auto;
     padding: 30px;
     text-align: center;
-    border-radius: 10px;
+    border-radius: var(--arredondamento-login);
     box-sizing: border-box;
 }
 
@@ -33,17 +33,17 @@ body {
 }
 
 .caixa-login {
-    background-color: #1F2937;
+    background-color: var(--cor-superficie);
     width: 70%;
     margin: 0 auto;
     padding: 30px;
-    border: 1px solid #374151;
-    border-radius: 10px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--arredondamento-login);
     box-sizing: border-box;
 }
 
 .titulo-login {
-    color: #2563EB;
+    color: var(--cor-azul-principal);
     font-size: 24px;
     text-align: center;
     margin: 0 0 30px 0;
@@ -62,28 +62,28 @@ body {
 }
 
 .campo label {
-    color: #F9FAFB;
+    color: var(--cor-texto);
     font-weight: bold;
 }
 
 .campo input {
-    background-color: #111827;
-    color: #F9FAFB;
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
     padding: 12px;
-    border: 1px solid #374151;
-    border-radius: 6px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--arredondamento-medio);
     box-sizing: border-box;
 }
 
 .campo input::placeholder {
-    color: #9CA3AF;
+    color: var(--cor-texto-secundario);
 }
 
 .botao {
     display: block;
     width: 100%;
-    background-color: #2563EB;
-    color: #F9FAFB;
+    background-color: var(--cor-azul-principal);
+    color: var(--cor-texto);
     padding: 12px;
     text-align: center;
     text-decoration: none;
@@ -91,25 +91,25 @@ body {
     font-size: 16px;
     font-family: inherit;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--arredondamento-medio);
     cursor: pointer;
 }
 
 .botao:hover {
-    background-color: #1D4ED8;
+    background-color: var(--cor-azul-hover);
 }
 
 .campo input.invalido {
-    border: 1px solid #EF4444;
-    background-color: #1F1315;
+    border: 1px solid var(--cor-sair);
+    background-color: var(--cor-vermelho-escuro);
 }
 
 .campo input.valido {
-    border: 1px solid #22C55E;
+    border: 1px solid var(--cor-azul-claro);
 }
 
 .erro {
-    color: #F87171;
+    color: var(--cor-erro);
     font-size: 13px;
     min-height: 16px;
     display: block;
@@ -125,7 +125,7 @@ body {
     margin: 6px 0 0 0;
     padding: 0;
     font-size: 12px;
-    color: #9CA3AF;
+    color: var(--cor-texto-secundario);
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -133,14 +133,14 @@ body {
 
 .requisitos-senha li::before {
     content: "○ ";
-    color: #6B7280;
+    color: var(--cor-texto-secundario);
 }
 
 .requisitos-senha li.ok {
-    color: #22C55E;
+    color: var(--cor-azul-claro);
 }
 
 .requisitos-senha li.ok::before {
     content: "✓ ";
-    color: #22C55E;
+    color: var(--cor-azul-claro);
 }
