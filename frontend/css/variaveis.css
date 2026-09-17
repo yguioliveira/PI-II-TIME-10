@@ -31,4 +31,12 @@
     --arredondamento-medio: 6px;
     --arredondamento-grande: 8px;
     --arredondamento-login: 10px;
+
+    --menu-largura: 220px;
+    --menu-altura-minima: 100vh;
+    --menu-padding: 25px 18px;
+    --menu-titulo-fonte: 13px;
+    --menu-titulo-margem: 0 0 18px;
+    --menu-link-padding: 12px;
+    --menu-link-margem: 0 0 6px;
 }
