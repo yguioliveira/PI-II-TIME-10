@@ -9,7 +9,9 @@
 
 <head>
     <title>Cadastro de Demanda</title>
+    <link rel="stylesheet" href="../css/variaveis.css">
     <link rel="stylesheet" href="../css/cadastro-demanda.css">
+    <script src="../js/cadastro-demanda.js" defer></script>
 </head>
 
 <body>
@@ -57,7 +59,7 @@
                     Identifique a demanda e vincule-a a um projeto.
                 </p>
 
-                <form>
+                <form id="form-demanda">
 
                     <div class="campo campo-largo">
 
@@ -69,6 +71,8 @@
                             placeholder="Ex.: Corrigir erro no login"
                         >
 
+                        <span id="erro-titulo" class="erro"></span>
+
                     </div>
 
                     <div class="campo campo-largo">
@@ -79,6 +83,8 @@
                             id="descricao"
                             placeholder="Descreva o que precisa ser realizado, corrigido ou melhorado."
                         ></textarea>
+
+                        <span id="erro-descricao" class="erro"></span>
 
                     </div>
 
@@ -93,6 +99,8 @@
 
                         </select>
 
+                        <span id="erro-projeto" class="erro"></span>
+
                     </div>
 
                     <div class="campo">
@@ -104,11 +112,12 @@
                             <option>Selecione o tipo</option>
                             <option>Tarefa</option>
                             <option>Defeito</option>
-                            <option>Teste</option>
                             <option>Melhoria</option>
                             <option>Documentação</option>
 
                         </select>
+
+                        <span id="erro-tipo" class="erro"></span>
 
                     </div>
 
@@ -140,6 +149,8 @@
 
                         </select>
 
+                        <span id="erro-prioridade" class="erro"></span>
+
                     </div>
 
                     <div class="campo">
@@ -164,6 +175,8 @@
                             id="prazo"
                         >
 
+                        <span id="erro-prazo" class="erro"></span>
+
                     </div>
 
                 </form>
@@ -181,9 +194,9 @@
 
             <div class="acoes">
 
-                <a class="botao" href="listagem-demandas.html">
+                <button type="submit" form="form-demanda" class="botao">
                     Cadastrar demanda
-                </a>
+                </button>
 
             </div>
 
