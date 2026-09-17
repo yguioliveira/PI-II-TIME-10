@@ -197,6 +197,29 @@ form {
     outline: 2px solid #2563EB;
 }
 
+/* VALIDAÇÃO */
+
+.campo input.invalido,
+.campo select.invalido,
+.campo textarea.invalido {
+    border: 1px solid #DC2626;
+    background-color: #7F1D1D;
+}
+
+.campo input.valido,
+.campo select.valido,
+.campo textarea.valido {
+    border: 1px solid #60A5FA;
+}
+
+.erro {
+    display: block;
+    color: #FCA5A5;
+    font-size: 13px;
+    min-height: 16px;
+    margin-top: 6px;
+}
+
 /* BOTÃO */
 
 .acoes {
@@ -212,6 +235,10 @@ form {
     border-radius: 6px;
     font-weight: bold;
     box-shadow: 0 5px 10px #000000;
+    border: none;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
 }
 
 .botao:hover {
