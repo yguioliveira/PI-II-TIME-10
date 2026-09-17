@@ -64,7 +64,7 @@
                     Informações principais da demanda.
                 </p>
 
-                <form>
+                <form id="formulario-edicao-demanda" novalidate>
 
                     <div class="campo campo-largo">
 
@@ -76,7 +76,11 @@
                             type="text"
                             id="titulo"
                             value="Demanda Teste"
+                            required
+                            minlength="4"
                         >
+
+                        <span class="erro" id="erro-titulo"></span>
 
                     </div>
 
@@ -86,7 +90,9 @@
                             Descrição
                         </label>
 
-                        <textarea id="descricao">Erro ao validar sessão expirada no login.</textarea>
+                        <textarea id="descricao" required minlength="10">Erro ao validar sessão expirada no login.</textarea>
+
+                        <span class="erro" id="erro-descricao"></span>
 
                     </div>
 
@@ -102,6 +108,8 @@
                             <option>Outro projeto</option>
 
                         </select>
+
+                        <span class="erro" id="erro-projeto"></span>
 
                     </div>
 
@@ -120,6 +128,8 @@
                             <option>Documentação</option>
 
                         </select>
+
+                        <span class="erro" id="erro-tipo"></span>
 
                     </div>
 
@@ -152,6 +162,8 @@
 
                         </select>
 
+                        <span class="erro" id="erro-prioridade"></span>
+
                     </div>
 
                     <div class="campo">
@@ -179,7 +191,10 @@
                             type="text"
                             id="prazo"
                             value="Não definido"
+                            required
                         >
+
+                        <span class="erro" id="erro-prazo"></span>
 
                     </div>
 
@@ -197,27 +212,18 @@
 
                 <p>ID</p>
                 <p class="informacao">000</p>
-
                 <p>Criador</p>
                 <p class="informacao">Desenvolvedor</p>
-
                 <p>Data de criação</p>
                 <p class="informacao">Ontem</p>
-
             </div>
-
             <div class="acoes">
-
-                <a class="botao" href="detalhes-demanda.html">
+                <button type="submit" class="botao" form="formulario-edicao-demanda">
                     Salvar alterações
-                </a>
-
+                </button>
             </div>
-
         </main>
-
     </div>
-
+    <script src="../js/edicao-demanda.js"></script>
 </body>
-
 </html>
