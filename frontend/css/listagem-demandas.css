@@ -11,8 +11,8 @@
 body {
     margin: 0;
     min-height: 100vh;
-    background-color: #111827;
-    color: #F9FAFB;
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
     font-family: Arial, sans-serif;
 }
 
@@ -22,57 +22,52 @@ body {
 }
 
 
-/* MENU */
-
-/* MENU */
-
+/*Menu*/
 .menu {
     display: flex;
     flex-direction: column;
-    background-color: #1F2937;
-    width: 220px;
-    min-height: 100vh;
-    padding: 25px 18px;
-    border-right: 1px solid #374151;
+    background-color: var(--cor-superficie);
+    width: var(--menu-largura);
+    min-height: var(--menu-altura-minima);
+    padding: var(--menu-padding);
+    border-right: 1px solid var(--cor-borda);
 }
 
 .menu h3 {
-    color: #9CA3AF;
-    font-size: 13px;
-    margin: 0 0 18px;
+    color: var(--cor-texto-secundario);
+    font-size: var(--menu-titulo-fonte);
+    margin: var(--menu-titulo-margem);
 }
 
 .menu a {
     display: block;
-    color: #F9FAFB;
+    color: var(--cor-texto);
     text-decoration: none;
-    padding: 12px;
-    margin-bottom: 6px;
-    border-radius: 6px;
+    padding: var(--menu-link-padding);
+    margin: var(--menu-link-margem);
+    border-radius: var(--arredondamento-medio);
 }
 
 .menu a:hover {
-    background-color: #1D4ED8;
+    background-color: var(--cor-azul-hover);
 }
 
 .menu .selecionado {
-    background-color: #2563EB;
+    background-color: var(--cor-azul-principal);
 }
 
-/* BOTÃO SAIR */
-
+/*Sair*/
 .menu .sair {
     margin-top: auto;
-    background-color: #DC2626;
+    background-color: var(--cor-sair);
 }
 
 .menu .sair:hover {
-    background-color: #B91C1C;
+    background-color: var(--cor-cancelar-hover);
 }
 
 
-/* CONTEÚDO */
-
+/*Pagina*/
 main {
     padding: 35px;
     width: 100%;
@@ -84,13 +79,12 @@ main h2 {
 }
 
 .subtitulo {
-    color: #9CA3AF;
+    color: var(--cor-texto-secundario);
     margin: 0 0 28px;
 }
 
 
-/* CABEÇALHO */
-
+/*Cabeçalho*/
 .cabecalho {
     display: flex;
     justify-content: space-between;
@@ -100,7 +94,7 @@ main h2 {
 }
 
 .rotulo {
-    color: #60A5FA;
+    color: var(--cor-azul-claro);
     font-size: 13px;
     font-weight: bold;
 
@@ -113,32 +107,30 @@ main h2 {
 }
 
 
-/* BOTÃO */
-
+/*Botão*/
 .botao {
     display: inline-flex;
     align-items: center;
     justify-content: center;
 
-    background-color: #2563EB;
-    color: #F9FAFB;
+    background-color: var(--cor-azul-principal);
+    color: var(--cor-texto);
 
     text-decoration: none;
     font-weight: bold;
 
     padding: 12px 20px;
-    border-radius: 8px;
+    border-radius: var(--arredondamento-grande);
 
-    box-shadow: 0 5px 15px #000000;
+    box-shadow: var(--sombra-grande);
 }
 
 .botao:hover {
-    background-color: #1D4ED8;
+    background-color: var(--cor-azul-hover);
 }
 
 
-/* CARDS */
-
+/*Cards*/
 .resumo {
     display: flex;
     flex-wrap: wrap;
@@ -148,19 +140,19 @@ main h2 {
 }
 
 .card {
-    background-color: #1F2937;
+    background-color: var(--cor-superficie);
 
-    border: 1px solid #374151;
-    border-radius: 8px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--arredondamento-grande);
 
     width: 23%;
     padding: 18px;
 
-    box-shadow: 0 5px 15px #000000;
+    box-shadow: var(--sombra-grande);
 }
 
 .card p {
-    color: #9CA3AF;
+    color: var(--cor-texto-secundario);
     margin: 0 0 8px;
 }
 
@@ -170,18 +162,17 @@ main h2 {
 }
 
 
-/* BLOCOS */
-
+/*Blocos*/
 .bloco {
-    background-color: #1F2937;
+    background-color: var(--cor-superficie);
 
-    border: 1px solid #374151;
-    border-radius: 8px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--arredondamento-grande);
 
     padding: 20px;
     margin-bottom: 20px;
 
-    box-shadow: 0 5px 15px #000000;
+    box-shadow: var(--sombra-grande);
 }
 
 .bloco h3 {
@@ -190,12 +181,11 @@ main h2 {
 }
 
 .texto {
-    color: #9CA3AF;
+    color: var(--cor-texto-secundario);
 }
 
 
-/* FORMULÁRIO */
-
+/*Formulario*/
 form {
     display: flex;
     flex-wrap: wrap;
@@ -211,7 +201,7 @@ form {
 .campo label {
     display: block;
 
-    color: #9CA3AF;
+    color: var(--cor-texto-secundario);
     font-weight: bold;
     font-size: 13px;
 
@@ -224,21 +214,20 @@ form {
 
     padding: 10px;
 
-    background-color: #111827;
-    color: #F9FAFB;
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
 
-    border: 1px solid #374151;
-    border-radius: 5px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--arredondamento-pequeno);
 }
 
 .campo input:focus,
 .campo select:focus {
-    outline: 2px solid #2563EB;
+    outline: 2px solid var(--cor-azul-principal);
 }
 
 
-/* TABELA */
-
+/*Tabela*/
 .tabela {
     overflow-x: auto;
 }
@@ -251,32 +240,31 @@ table {
 }
 
 th {
-    background-color: #2563EB;
-    color: #F9FAFB;
+    background-color: var(--cor-azul-principal);
+    color: var(--cor-texto);
 
     padding: 12px;
     text-align: left;
 
-    border-right: 1px solid #374151;
+    border-right: 1px solid var(--cor-borda);
 }
 
 td {
     padding: 12px;
 
-    border-bottom: 1px solid #374151;
-    border-right: 1px solid #374151;
+    border-bottom: 1px solid var(--cor-borda);
+    border-right: 1px solid var(--cor-borda);
 
-    color: #D1D5DB;
+    color: var(--cor-texto-suave);
 }
 
 
-/* BOTÕES DA TABELA */
-
+/*Botões Tela*/
 .acao {
     display: inline-flex;
 
-    background-color: #2563EB;
-    color: #F9FAFB;
+    background-color: var(--cor-azul-principal);
+    color: var(--cor-texto);
 
     text-decoration: none;
     font-weight: bold;
@@ -284,14 +272,14 @@ td {
 
     padding: 7px;
 
-    border-radius: 5px;
+    border-radius: var(--arredondamento-pequeno);
 }
 
 .cancelar {
     display: inline-flex;
 
-    background-color: #991B1B;
-    color: #F9FAFB;
+    background-color: var(--cor-cancelar);
+    color: var(--cor-texto);
 
     text-decoration: none;
     font-size: 12px;
@@ -299,15 +287,13 @@ td {
 
     padding: 7px;
 
-    border-radius: 5px;
+    border-radius: var(--arredondamento-pequeno);
 }
 
 .acao:hover {
-    background-color: #1D4ED8;
+    background-color: var(--cor-azul-hover);
 }
 
 .cancelar:hover {
-    background-color: #7F1D1D;
+    background-color: var(--cor-vermelho-escuro);
 }
-
-
