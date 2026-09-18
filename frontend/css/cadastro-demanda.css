@@ -1,6 +1,9 @@
+
 /*
     Autor: Miguel Horcel
+
     Projeto: Sistema de Acompanhamento de Demandas
+
     Arquivo: cadastro-demanda.css
 */
 
@@ -11,8 +14,8 @@
 body {
     margin: 0;
     min-height: 100vh;
-    background-color: #111827;
-    color: #F9FAFB;
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
     font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -26,43 +29,43 @@ body {
 .menu {
     display: flex;
     flex-direction: column;
-    background-color: #1F2937;
-    width: 220px;
-    min-height: 100vh;
-    padding: 25px 18px;
-    border-right: 1px solid #374151;
+    background-color: var(--cor-superficie);
+    width: var(--menu-largura);
+    min-height: var(--menu-altura-minima);
+    padding: var(--menu-padding);
+    border-right: 1px solid var(--cor-borda);
 }
 
 .menu h3 {
-    color: #9CA3AF;
-    font-size: 13px;
-    margin: 0 0 18px;
+    color: var(--cor-texto-secundario);
+    font-size: var(--menu-titulo-fonte);
+    margin: var(--menu-titulo-margem);
 }
 
 .menu a {
     display: block;
-    color: #F9FAFB;
+    color: var(--cor-texto);
     text-decoration: none;
-    padding: 12px;
+    padding: var(--menu-link-padding);
     margin-bottom: 6px;
-    border-radius: 6px;
+    border-radius: var(--arredondamento-medio);
 }
 
 .menu a:hover {
-    background-color: #1D4ED8;
+    background-color: var(--cor-azul-hover);
 }
 
 .menu .selecionado {
-    background-color: #2563EB;
+    background-color: var(--cor-azul-principal);
 }
 
 .menu .sair {
     margin-top: auto;
-    background-color: #DC2626;
+    background-color: var(--cor-sair);
 }
 
 .menu .sair:hover {
-    background-color: #B91C1C;
+    background-color: var(--cor-cancelar-hover);
 }
 
 /* CONTEÚDO */
@@ -87,7 +90,7 @@ main {
 }
 
 .cabecalho p {
-    color: #9CA3AF;
+    color: var(--cor-texto-secundario);
     margin: 0;
 }
 
@@ -97,39 +100,39 @@ main {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background-color: #1F2937;
-    border: 1px solid #374151;
-    color: #F9FAFB;
+    background-color: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    color: var(--cor-texto);
     text-decoration: none;
     padding: 12px 18px;
-    border-radius: 6px;
+    border-radius: var(--arredondamento-medio);
 }
 
 .voltar:hover {
-    background-color: #2563EB;
+    background-color: var(--cor-azul-principal);
 }
 
 /* STATUS */
 
 .status {
     display: inline-block;
-    color: #60A5FA;
-    background-color: #1F2937;
-    border: 1px solid #2563EB;
+    color: var(--cor-azul-claro);
+    background-color: var(--cor-superficie);
+    border: 1px solid var(--cor-azul-principal);
     padding: 10px 15px;
     margin-bottom: 20px;
-    border-radius: 6px;
+    border-radius: var(--arredondamento-medio);
 }
 
 /* CAIXAS */
 
 .caixa {
-    background-color: #1F2937;
-    border: 1px solid #374151;
-    border-radius: 8px;
+    background-color: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--arredondamento-grande);
     padding: 20px;
     margin-bottom: 20px;
-    box-shadow: 0 5px 15px #000000;
+    box-shadow: var(--sombra-grande);
 }
 
 .caixa h2 {
@@ -138,7 +141,7 @@ main {
 }
 
 .descricao {
-    color: #9CA3AF;
+    color: var(--cor-texto-secundario);
     margin-bottom: 20px;
 }
 
@@ -160,7 +163,7 @@ form {
 
 .campo label {
     display: block;
-    color: #9CA3AF;
+    color: var(--cor-texto-secundario);
     font-weight: bold;
     font-size: 13px;
     margin-bottom: 8px;
@@ -170,10 +173,10 @@ form {
 .campo select,
 .campo textarea {
     width: 100%;
-    background-color: #111827;
-    color: #F9FAFB;
-    border: 1px solid #374151;
-    border-radius: 6px;
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--arredondamento-medio);
     padding: 12px;
     font-family: Arial, Helvetica, sans-serif;
 }
@@ -186,13 +189,14 @@ form {
 .campo input:focus,
 .campo select:focus,
 .campo textarea:focus {
-    outline: 2px solid #2563EB;
+    outline: 2px solid var(--cor-azul-principal);
 }
 
 /* MENSAGEM DE ERRO */
+
 .erro {
     display: block;
-    color: #F87171;
+    color: var(--cor-erro);
     font-size: 13px;
     margin-top: 6px;
     min-height: 16px;
@@ -201,16 +205,16 @@ form {
 /* AVISO */
 
 .aviso {
-    background-color: #1F2937;
-    border: 1px solid #374151;
-    border-radius: 8px;
+    background-color: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--arredondamento-grande);
     padding: 15px;
     margin-bottom: 20px;
-    box-shadow: 0 5px 15px #000000;
+    box-shadow: var(--sombra-grande);
 }
 
 .aviso p {
-    color: #9CA3AF;
+    color: var(--cor-texto-secundario);
     margin: 0;
 }
 
@@ -224,10 +228,10 @@ form {
 .acoes button {
     display: inline-block;
     text-decoration: none;
-    color: #F9FAFB;
+    color: var(--cor-texto);
     padding: 12px 18px;
     margin-left: 10px;
-    border-radius: 6px;
+    border-radius: var(--arredondamento-medio);
     font-weight: bold;
     border: none;
     font-size: 15px;
@@ -236,9 +240,9 @@ form {
 }
 
 .botao {
-    background-color: #2563EB;
+    background-color: var(--cor-azul-principal);
 }
 
 .botao:hover {
-    background-color: #1D4ED8;
+    background-color: var(--cor-azul-hover);
 }
