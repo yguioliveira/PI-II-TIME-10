@@ -3,167 +3,252 @@
     Projeto: Sistema de Acompanhamento de Demandas
     Arquivo: detalhes-demanda.css
 */
-
+ 
 * {
     box-sizing: border-box;
 }
-
+ 
 body {
     margin: 0;
     min-height: 100vh;
-    background-color: #111827;
-    color: #F9FAFB;
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
     font-family: Arial, Helvetica, sans-serif;
 }
-
+ 
 .pagina {
     display: flex;
     min-height: 100vh;
 }
-
+ 
 /* MENU */
-
+ 
 .menu {
     display: flex;
     flex-direction: column;
-    background-color: #1F2937;
-    width: 220px;
-    min-height: 100vh;
-    padding: 25px 18px;
-    border-right: 1px solid #374151;
+    background-color: var(--cor-superficie);
+    width: var(--menu-largura);
+    min-height: var(--menu-altura-minima);
+    padding: var(--menu-padding);
+    border-right: 1px solid var(--cor-borda);
 }
-
+ 
 .menu h3 {
-    color: #9CA3AF;
-    font-size: 13px;
-    margin: 0 0 18px;
+    color: var(--cor-texto-secundario);
+    font-size: var(--menu-titulo-fonte);
+    margin: var(--menu-titulo-margem);
 }
-
+ 
 .menu a {
     display: block;
-    color: #F9FAFB;
+    color: var(--cor-texto);
     text-decoration: none;
-    padding: 12px;
-    margin-bottom: 6px;
-    border-radius: 6px;
+    padding: var(--menu-link-padding);
+    margin: var(--menu-link-margem);
+    border-radius: var(--arredondamento-medio);
 }
-
+ 
 .menu a:hover {
-    background-color: #1D4ED8;
+    background-color: var(--cor-azul-hover);
 }
-
+ 
 .menu .selecionado {
-    background-color: #2563EB;
+    background-color: var(--cor-azul-principal);
 }
-
-/* SAIR */
-
+ 
 .menu .sair {
     margin-top: auto;
-    background-color: #DC2626;
+    background-color: var(--cor-sair);
 }
-
+ 
 .menu .sair:hover {
-    background-color: #B91C1C;
+    background-color: var(--cor-cancelar-hover);
 }
-
+ 
 /* CONTEÚDO */
-
+ 
 main {
     padding: 35px;
     width: 100%;
 }
-
+ 
 main h2 {
     font-size: 28px;
     margin: 0 0 10px;
 }
-
+ 
 .subtitulo {
-    color: #9CA3AF;
+    color: var(--cor-texto-secundario);
     margin-bottom: 25px;
 }
-
+ 
 /* CABEÇALHO */
-
+ 
 .cabecalho {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 25px;
 }
-
+ 
 /* BOTÃO VOLTAR */
-
+ 
 .botao-voltar {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background-color: #1F2937;
-    border: 1px solid #374151;
-    color: #F9FAFB;
+    background-color: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    color: var(--cor-texto);
     text-decoration: none;
     font-weight: bold;
     padding: 12px 20px;
-    border-radius: 5px;
-    box-shadow: 0 5px 15px #000000;
+    border-radius: var(--arredondamento-pequeno);
+    box-shadow: var(--sombra-grande);
 }
-
+ 
 .botao-voltar:hover {
-    background-color: #2563EB;
+    background-color: var(--cor-azul-principal);
 }
-
+ 
 /* CAIXAS */
-
+ 
 .caixa {
-    background-color: #1F2937;
-    border: 1px solid #374151;
-    border-radius: 8px;
+    background-color: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--arredondamento-grande);
     padding: 20px;
     margin-bottom: 20px;
-    box-shadow: 0 5px 15px #000000;
+    box-shadow: var(--sombra-grande);
 }
-
+ 
 .caixa h3 {
     margin: 0 0 15px;
     font-size: 19px;
 }
-
+ 
 .caixa p {
-    color: #9CA3AF;
+    color: var(--cor-texto-secundario);
 }
-
+ 
 .informacao {
-    color: #F9FAFB !important;
+    color: var(--cor-texto) !important;
     margin-bottom: 15px;
 }
-
+ 
 /* BOTÕES */
-
+ 
 .botao {
     display: inline-block;
-    background-color: #2563EB;
-    color: #F9FAFB;
+    background-color: var(--cor-azul-principal);
+    color: var(--cor-texto);
     text-decoration: none;
     padding: 12px 18px;
     margin-top: 10px;
     margin-right: 10px;
-    border-radius: 6px;
+    border-radius: var(--arredondamento-medio);
     font-weight: bold;
-    box-shadow: 0 5px 10px #000000;
+    box-shadow: var(--sombra-media);
+    border: none;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
 }
-
+ 
 .botao:hover {
-    background-color: #1D4ED8;
+    background-color: var(--cor-azul-hover);
 }
-
+ 
+.botao:disabled {
+    background-color: var(--cor-borda);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+ 
 /* HISTÓRICO */
-
+ 
 ol {
     padding-left: 20px;
 }
-
+ 
 ol li {
     margin-bottom: 10px;
-    color: #9CA3AF;
+    color: var(--cor-texto-secundario);
+}
+ 
+/* FORMULÁRIOS */
+ 
+.campo {
+    margin-bottom: 15px;
+}
+ 
+.campo-largo {
+    width: 100%;
+}
+ 
+.campo label {
+    display: block;
+    color: var(--cor-texto-secundario);
+    font-weight: bold;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+ 
+.campo select,
+.campo textarea {
+    width: 100%;
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--arredondamento-medio);
+    padding: 12px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+}
+ 
+.campo textarea {
+    height: 80px;
+    resize: vertical;
+}
+ 
+.campo select:focus,
+.campo textarea:focus {
+    outline: 2px solid var(--cor-azul-principal);
+}
+ 
+.campo select.invalido,
+.campo textarea.invalido {
+    border: 1px solid var(--cor-sair);
+    background-color: var(--cor-vermelho-escuro);
+}
+ 
+.campo select.valido,
+.campo textarea.valido {
+    border: 1px solid var(--cor-azul-claro);
+}
+ 
+.erro {
+    display: block;
+    color: var(--cor-erro);
+    font-size: 13px;
+    min-height: 16px;
+    margin-top: 6px;
+}
+ 
+/* COMENTÁRIOS */
+ 
+.comentarios {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 15px;
+}
+ 
+.comentarios li {
+    color: var(--cor-texto);
+    border-bottom: 1px solid var(--cor-borda);
+    padding: 10px 0;
+}
+ 
+.comentarios li:last-child {
+    border-bottom: none;
 }
