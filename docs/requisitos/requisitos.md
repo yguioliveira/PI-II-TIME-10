@@ -329,6 +329,8 @@ O backend deverá utilizar:
 - TypeScript;
 - Express.
 
+> **Observação:** por orientação da professora responsável, enquanto o conteúdo de TypeScript ainda não tiver sido lecionado, o backend poderá ser desenvolvido em **JavaScript**, com migração para TypeScript prevista para quando o conteúdo for apresentado em sala.
+
 ## RNF03 — Banco de Dados
 
 O sistema deverá utilizar um banco de dados relacional.
@@ -407,7 +409,7 @@ O sistema deverá implementar, no mínimo:
 | Camada                   | Tecnologia                    |
 | ------------------------ | ----------------------------- |
 | Frontend                 | HTML5, CSS3 e JavaScript      |
-| Backend                  | Node.js, TypeScript e Express |
+| Backend                  | Node.js e Express (JavaScript por ora; TypeScript previsto futuramente) |
 | Banco de Dados           | MySQL ou Oracle               |
 | Controle de versão       | Git                           |
 | Repositório              | GitHub                        |

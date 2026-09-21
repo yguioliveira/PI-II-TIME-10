@@ -4,9 +4,11 @@
 
 O projeto consiste em um Sistema de Acompanhamento de Demandas de Desenvolvimento, desenvolvido no contexto do Projeto Integrador II.
 
-A arquitetura do projeto foi organizada de forma modular, separando a camada de apresentação (frontend) dos demais componentes que serão desenvolvidos posteriormente. No estado atual do repositório, a implementação disponível está concentrada no frontend, composto por páginas HTML, arquivos CSS específicos para cada tela e JavaScript para validações da interface.
+A arquitetura do projeto foi organizada de forma modular, separando a camada de apresentação (frontend) da camada de aplicação (backend). No estado atual do repositório, já estão presentes o frontend completo, composto por páginas HTML, arquivos CSS específicos para cada tela e JavaScript para validações e comportamento das telas, e o início do backend, com um servidor Express básico.
 
-A organização foi definida de forma a facilitar a evolução do sistema e a futura integração com a API e o banco de dados previstos no escopo do projeto.
+A organização foi definida de forma a facilitar a evolução do sistema e a futura integração completa entre frontend, backend e o banco de dados previstos no escopo do projeto.
+
+> **Observação sobre a linguagem do backend:** o escopo do projeto prevê o uso de TypeScript no backend. Como o conteúdo de TypeScript ainda não foi apresentado em sala pelo professor, a orientadora autorizou o desenvolvimento do backend em **JavaScript** nesta fase do projeto, com migração para TypeScript prevista para quando o conteúdo for lecionado.
 
 ---
 
@@ -25,6 +27,13 @@ PI-II-TIME-10/
 │   └── requisitos/
 │       └── requisitos.md
 │
+├── backend/
+│   ├── .gitignore
+│   ├── package.json
+│   ├── package-lock.json
+│   └── src/
+│       └── index.js
+│
 └── frontend/
     ├── css/
     │   ├── cadastro-demanda.css
@@ -36,6 +45,10 @@ PI-II-TIME-10/
     │   └── variaveis.css
     │
     ├── js/
+    │   ├── cadastro-demanda.js
+    │   ├── detalhes-demanda.js
+    │   ├── edicao-demanda.js
+    │   ├── listagem-demandas.js
     │   └── login.js
     │
     └── pages/
@@ -47,7 +60,7 @@ PI-II-TIME-10/
         └── login.html
 ```
 
-A pasta `frontend` concentra os arquivos responsáveis pela interface da aplicação.
+A pasta `frontend` concentra os arquivos responsáveis pela interface da aplicação, e a pasta `backend` concentra o início da API do sistema.
 
 ---
 
@@ -85,9 +98,13 @@ Cada página possui um arquivo CSS correspondente:
 O arquivo `edicao-demanda.css` foi desenvolvido em conjunto por Guilherme Oliveira e Pedro Frigeri.
 ### 3.3 JavaScript
 
-A pasta `frontend/js` reúne os arquivos responsáveis pelo comportamento das páginas.
+A pasta `frontend/js` reúne os arquivos responsáveis pelo comportamento das páginas. Cada tela possui seu próprio arquivo de script correspondente:
 
-Atualmente, o arquivo `login.js` realiza as validações da tela de login, verificando o preenchimento do e-mail e os requisitos definidos para a senha antes de permitir o acesso ao Dashboard.
+- `login.js` — realiza as validações da tela de login, verificando o preenchimento do e-mail e os requisitos definidos para a senha antes de permitir o acesso ao Dashboard;
+- `cadastro-demanda.js` — comportamento e validações da tela de cadastro de demanda;
+- `listagem-demandas.js` — comportamento da tela de listagem de demandas;
+- `detalhes-demanda.js` — comportamento da tela de detalhes da demanda;
+- `edicao-demanda.js` — comportamento da tela de edição de demanda.
 
 ---
 
@@ -147,7 +164,8 @@ A arquitetura prevista para a aplicação é:
              ↓
 ┌──────────────────────────┐
 │         BACKEND          │
-│ Node.js + TypeScript     │
+│ Node.js + JavaScript     │
+│ (TypeScript futuramente) │
 │ Express                  │
 └────────────┬─────────────┘
              │
@@ -159,7 +177,7 @@ A arquitetura prevista para a aplicação é:
 └──────────────────────────┘
 ```
 
-No estado atual do repositório enviado, somente a camada de frontend está presente. A API e a integração com o banco de dados ainda não fazem parte dos arquivos analisados.
+No estado atual do repositório, o frontend está completo e o backend já possui sua estrutura inicial, com um servidor Express em funcionamento na porta 3000. A integração entre frontend e backend, as rotas da API e o banco de dados ainda serão implementados.
 
 ---
 
@@ -167,13 +185,16 @@ No estado atual do repositório enviado, somente a camada de frontend está pres
 
 O backend será responsável por receber as requisições realizadas pelo frontend, processar as regras do sistema e realizar a comunicação com o banco de dados.
 
-De acordo com o escopo, a API deverá ser desenvolvida utilizando:
+O escopo do projeto prevê que a API seja desenvolvida utilizando Node.js, TypeScript e Express. Nesta fase do projeto, o backend está sendo desenvolvido em **JavaScript**, conforme autorizado pela orientadora, já que o conteúdo de TypeScript ainda não foi apresentado em sala. A migração para TypeScript está prevista para uma etapa futura.
 
-- Node.js;
-- TypeScript;
-- Express.
+Atualmente, o backend possui:
 
-A organização interna do backend será definida durante sua implementação.
+- Estrutura inicial do projeto, com `package.json` e `package-lock.json`;
+- Um servidor Express (`backend/src/index.js`), utilizando ES Modules (`"type": "module"`);
+- Uma rota inicial (`GET /`), que responde com uma mensagem de boas-vindas;
+- Escuta na porta `3000`.
+
+A organização interna do backend (rotas, controllers, models, middlewares, etc.) será definida e documentada conforme as próximas funcionalidades forem implementadas.
 
 ---
 
@@ -282,7 +303,7 @@ A arquitetura atual representa a primeira etapa de desenvolvimento do sistema.
 
 Conforme o projeto evoluir, deverão ser incorporados:
 
-1. Backend em Node.js, TypeScript e Express;
+1. Evolução do backend em Node.js e Express (iniciado em JavaScript, com migração para TypeScript prevista);
 2. Banco de dados relacional;
 3. Comunicação entre frontend e API;
 4. Autenticação de usuários;
@@ -306,7 +327,7 @@ A documentação deverá ser atualizada conforme esses componentes forem impleme
 | Estilos                  | CSS3            |
 | Lógica da interface      | JavaScript      |
 | Backend                  | Node.js         |
-| Linguagem do backend     | TypeScript      |
+| Linguagem do backend     | JavaScript (TypeScript previsto futuramente) |
 | Framework do backend     | Express         |
 | Banco de dados           | MySQL ou Oracle |
 | Controle de versão       | Git             |
@@ -317,8 +338,11 @@ A documentação deverá ser atualizada conforme esses componentes forem impleme
 
 ## 14. Estado Atual
 
-No momento da elaboração desta documentação, o repositório contém a estrutura inicial do frontend, as telas principais da aplicação e a validação JavaScript da tela de login.
+No momento da elaboração desta documentação, o repositório contém:
 
-A arquitetura de backend, banco de dados e integração entre as camadas está prevista no projeto, mas ainda não está representada nos arquivos presentes no repositório analisado.
+- O frontend completo, com todas as telas principais da aplicação, seus respectivos estilos e os scripts de comportamento/validação de cada uma;
+- O início do backend, com um servidor Express funcional (em JavaScript) escutando na porta 3000 e uma rota inicial.
+
+A integração entre frontend e backend, as rotas da API relacionadas às demandas, o banco de dados e a migração do backend para TypeScript ainda estão previstas e não fazem parte do estado atual do repositório.
 
 Este documento deverá ser atualizado à medida que novas camadas e funcionalidades forem implementadas.
