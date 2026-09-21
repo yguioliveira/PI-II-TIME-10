@@ -4,6 +4,7 @@ const erroDescricao = document.getElementById("erro-descricao");
 const erroTipo = document.getElementById("erro-tipo");
 const erroPrioridade = document.getElementById("erro-prioridade");
 const erroprojeto = document.getElementById("erro-projeto");
+const erroPrazo = document.getElementById("erro-prazo");
 
 formulario.addEventListener("submit", function(event) {
     
@@ -13,6 +14,7 @@ formulario.addEventListener("submit", function(event) {
     erroTipo.textContent = "";
     erroPrioridade.textContent = "";
     erroprojeto.textContent = "";
+    erroPrazo.textContent = "";
 
     const titulo = document.getElementById("titulo").value.trim();
     if (titulo === "") {
@@ -73,4 +75,14 @@ formulario.addEventListener("submit", function(event) {
         return;
     }
 
+    const prazo = document.getElementById("prazo").value;
+    if (prazo !== "") {
+        const dataPrazo = new Date(prazo + "T00:00:00");
+        const hoje = new Date();
+        if (dataPrazo < hoje) {
+            erroPrazo.textContent = "O prazo não pode ser uma data no passado.";
+            event.preventDefault();
+            return;
+        }
+    }
 });
