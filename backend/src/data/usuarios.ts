@@ -16,9 +16,16 @@ export const usuarios: Usuario[] = [
     },
     {
         id: 2,
-        nome: "Usuário Teste",
-        email: "usuario@teste.com",
+        nome: "Líder de Projeto",
+        email: "lider@teste.com",
         senha: "123456",
-        perfil: "Usuário"
+        perfil: "Líder de Projeto"
+    },
+    {
+        id: 3,
+        nome: "Membro da Equipe",
+        email: "membro@teste.com",
+        senha: "123456",
+        perfil: "Membro da Equipe"
     }
 ];
