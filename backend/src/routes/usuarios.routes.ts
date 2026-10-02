@@ -1,0 +1,17 @@
+import { Router } from "express";
+import { usuarios } from "../data/usuarios";
+
+const router = Router();
+
+router.get("/usuarios", (req, res) => {
+    const usuariosSemSenha = usuarios.map((usuario) => ({
+        id: usuario.id,
+        nome: usuario.nome,
+        email: usuario.email,
+        perfil: usuario.perfil
+    }));
+
+    return res.status(200).json(usuariosSemSenha);
+});
+
+export default router;
