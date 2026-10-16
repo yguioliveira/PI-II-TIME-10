@@ -25,6 +25,22 @@ router.get("/demandas", (req: Request, res: Response) => {
     const projeto = valorUnico(req.query.projeto);
     const busca = valorUnico(req.query.busca) || valorUnico(req.query.q);
 
+    const statusPermitidos = ["Aberta", "Em andamento", "Em revisão", "Concluída", "Cancelada"];
+    const prioridadesPermitidas = ["Crítica", "Alta", "Média", "Baixa"];
+    const tiposPermitidos = ["Tarefa", "Defeito", "Melhoria", "Documentação"];
+
+    if (status && !statusPermitidos.some((valor) => normalizar(valor) === normalizar(status))) {
+        return res.status(400).json({ erro: "Status inválido. Use Aberta, Em andamento, Em revisão, Concluída ou Cancelada." });
+    }
+
+    if (prioridade && !prioridadesPermitidas.some((valor) => normalizar(valor) === normalizar(prioridade))) {
+        return res.status(400).json({ erro: "Prioridade inválida. Use Crítica, Alta, Média ou Baixa." });
+    }
+
+    if (tipo && !tiposPermitidos.some((valor) => normalizar(valor) === normalizar(tipo))) {
+        return res.status(400).json({ erro: "Tipo inválido. Use Tarefa, Defeito, Melhoria ou Documentação." });
+    }
+
     let resultado = demandas.filter((demanda) => {
         const correspondeBusca = !busca ||
             normalizar(demanda.titulo).includes(normalizar(busca)) ||
@@ -39,7 +55,9 @@ router.get("/demandas", (req: Request, res: Response) => {
     });
 
     const ordenarPor = valorUnico(req.query.ordenarPor);
-    const direcao = normalizar(valorUnico(req.query.direcao)) === "desc" ? -1 : 1;
+    const direcaoValor = valorUnico(req.query.direcao);
+    const direcaoNormalizada = normalizar(direcaoValor);
+    const direcao = direcaoNormalizada === "desc" ? -1 : 1;
     const prioridades: Record<string, number> = { "Crítica": 4, "Alta": 3, "Média": 2, "Baixa": 1 };
     const statusOrdem: Record<string, number> = { "Aberta": 1, "Em andamento": 2, "Em revisão": 3, "Concluída": 4, "Cancelada": 5 };
 
@@ -53,6 +71,14 @@ router.get("/demandas", (req: Request, res: Response) => {
         },
         status: (a, b) => statusOrdem[a.status] - statusOrdem[b.status]
     };
+
+    if (ordenarPor && !comparadores[ordenarPor]) {
+        return res.status(400).json({ erro: "Campo de ordenação inválido. Use prioridade, dataCriacao, prazoFinalizacao ou status." });
+    }
+
+    if (direcaoValor && direcaoNormalizada !== "asc" && direcaoNormalizada !== "desc") {
+        return res.status(400).json({ erro: "Direção inválida. Use asc ou desc." });
+    }
 
     if (comparadores[ordenarPor]) {
         const comparar = comparadores[ordenarPor];
