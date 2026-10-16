@@ -1,13 +1,80 @@
 /*
-    Autor: Luca Meira Altoé - Listagem de demandas
+    Autores: Luca Meira Altoé (listagem de demandas) e Miguel Victor de Moraes Horcel (cadastro de demandas e projetos)
     Projeto: Sistema de Acompanhamento de Demandas
     Arquivo: demandas.routes.ts
 */
 
 import { Router, Request, Response } from "express";
 import { demandas, Demanda } from "../data/demandas";
+import { projetos } from "../data/projetos";
+import { usuarios } from "../data/usuarios";
 
 const router = Router();
+
+// Lista os projetos de teste disponíveis para vincular às demandas.
+router.get("/projetos", (_req: Request, res: Response) => {
+    return res.status(200).json(projetos);
+});
+
+// Cadastra uma demanda validando os dados relacionados mantidos em memória.
+router.post("/demandas", (req: Request, res: Response) => {
+    const corpo: unknown = req.body;
+    if (typeof corpo !== "object" || corpo === null || Array.isArray(corpo)) {
+        return res.status(400).json({ erro: "O corpo da requisição deve ser um objeto JSON." });
+    }
+
+    const dados = corpo as Record<string, unknown>;
+    const { titulo, descricao, tipo, prioridade, projeto, responsavel, prazoFinalizacao } = dados;
+    const tiposPermitidos = ["Tarefa", "Defeito", "Melhoria", "Documentação"];
+    const prioridadesPermitidas = ["Crítica", "Alta", "Média", "Baixa"];
+
+    if (typeof titulo !== "string" || !titulo.trim()) {
+        return res.status(400).json({ erro: "O título é obrigatório e deve ser um texto não vazio." });
+    }
+    if (typeof descricao !== "string" || !descricao.trim()) {
+        return res.status(400).json({ erro: "A descrição é obrigatória e deve ser um texto não vazio." });
+    }
+    if (typeof tipo !== "string" || !tiposPermitidos.includes(tipo)) {
+        return res.status(400).json({ erro: "Tipo inválido. Use Tarefa, Defeito, Melhoria ou Documentação." });
+    }
+    if (typeof prioridade !== "string" || !prioridadesPermitidas.includes(prioridade)) {
+        return res.status(400).json({ erro: "Prioridade inválida. Use Crítica, Alta, Média ou Baixa." });
+    }
+    if (typeof projeto !== "string" || !projetos.some((item) => item.nome === projeto)) {
+        return res.status(400).json({ erro: "O projeto informado não existe." });
+    }
+    if (responsavel !== undefined && responsavel !== "" &&
+        (typeof responsavel !== "string" || !usuarios.some((usuario) => usuario.nome === responsavel))) {
+        return res.status(400).json({ erro: "O responsável informado não existe. Use um usuário cadastrado ou deixe o campo vazio." });
+    }
+    if (prazoFinalizacao !== undefined && prazoFinalizacao !== null && prazoFinalizacao !== "") {
+        const dataValida = typeof prazoFinalizacao === "string" && /^\d{4}-\d{2}-\d{2}$/.test(prazoFinalizacao) &&
+            !Number.isNaN(Date.parse(`${prazoFinalizacao}T00:00:00Z`)) &&
+            new Date(`${prazoFinalizacao}T00:00:00Z`).toISOString().slice(0, 10) === prazoFinalizacao;
+        if (!dataValida) {
+            return res.status(400).json({ erro: "Prazo inválido. Informe uma data existente no formato AAAA-MM-DD." });
+        }
+    }
+
+    const agora = new Date().toISOString();
+    const demandaCriada: Demanda & { dataAtualizacao: string } = {
+        id: Math.max(0, ...demandas.map((item) => item.id)) + 1,
+        titulo: titulo.trim(),
+        descricao: descricao.trim(),
+        tipo: tipo as Demanda["tipo"],
+        prioridade: prioridade as Demanda["prioridade"],
+        status: "Aberta",
+        projeto: projeto as string,
+        responsavel: typeof responsavel === "string" ? responsavel : "",
+        dataCriacao: agora,
+        dataAtualizacao: agora,
+        prazoFinalizacao: typeof prazoFinalizacao === "string" && prazoFinalizacao ? prazoFinalizacao : null
+    };
+
+    // O status e as datas vêm do servidor, independentemente de valores enviados pelo cliente.
+    demandas.push(demandaCriada);
+    return res.status(201).json(demandaCriada);
+});
 
 function normalizar(valor: string): string {
     return valor.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
