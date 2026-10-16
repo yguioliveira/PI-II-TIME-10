@@ -1,5 +1,5 @@
 /*
-    Autor: Aluno 4 - Listagem de demandas
+    Autor: Luca Meira Altoé- Listagem de demandas
     Projeto: Sistema de Acompanhamento de Demandas
     Arquivo: demandas.ts
 */
