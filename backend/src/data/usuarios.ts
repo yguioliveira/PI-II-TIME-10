@@ -1,3 +1,9 @@
+/*
+    Autor: Guilherme Oliveira
+    Projeto: Sistema de Acompanhamento de Demandas
+    Arquivo: usuarios.ts
+*/
+
 export interface Usuario {
     id: number;
     nome: string;
@@ -6,6 +12,7 @@ export interface Usuario {
     perfil: string;
 }
 
+// Usuarios ficticios dos tres perfis, utilizados nos testes das rotas da API.
 export const usuarios: Usuario[] = [
     {
         id: 1,
