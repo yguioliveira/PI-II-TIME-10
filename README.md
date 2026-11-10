@@ -2,7 +2,7 @@
 
 Sistema para organizar demandas de desenvolvimento vinculadas a projetos, como tarefas, defeitos, melhorias e documentação. Desenvolvido no curso de Engenharia de Software, na disciplina de **Projeto Integrador II**.
 
-O repositório reúne uma interface em HTML, CSS e JavaScript e uma API em Node.js, Express e TypeScript. A API permite autenticar usuários de teste, cadastrar e consultar demandas, registrar comentários e obter indicadores. Os dados são armazenados em memória.
+O repositório reúne uma interface em HTML, CSS e JavaScript e uma API em Node.js, Express e TypeScript. O login já consulta usuários no Oracle e verifica senhas com bcrypt. As demais rotas ainda usam dados em memória para demandas, projetos, usuários de exemplo, comentários e indicadores.
 
 ## Funcionalidades
 
@@ -14,7 +14,7 @@ O repositório reúne uma interface em HTML, CSS e JavaScript e uma API em Node.
 - Consulta e registro de comentários com identificação do usuário e data/hora;
 - Dashboard com contagens por status, prioridade e tipo, demandas críticas em aberto e próximas do prazo.
 
-A interface contém telas de login, dashboard, listagem, cadastro, detalhes e edição. As páginas utilizam dados de exemplo e scripts de validação e interação local; as operações da API são acessadas separadamente por requisições HTTP.
+A interface contém telas de login, dashboard, listagem, cadastro, detalhes e edição. A tela de login está integrada à API e ao Oracle. As demais telas ainda precisam ter sua integração e persistência concluídas pela equipe.
 
 ## Tecnologias utilizadas
 
@@ -23,7 +23,9 @@ A interface contém telas de login, dashboard, listagem, cadastro, detalhes e ed
 | Frontend                 | HTML5, CSS3 e JavaScript                                |
 | Backend                  | Node.js, Express e TypeScript                           |
 | Compilação do backend    | TypeScript e tsc-watch                                  |
-| Armazenamento            | Arrays em memória compartilhados pelas rotas            |
+| Armazenamento            | Oracle para login; arrays em memória nas demais rotas    |
+| Verificação de senhas    | bcryptjs, com hash na coluna senha_hash                  |
+| Configuração local       | dotenv e arquivo .env ignorado pelo Git                  |
 | Controle de versão       | Git                                                    |
 | Repositório              | GitHub                                                 |
 | Gerenciamento de tarefas | GitHub Projects                                        |
@@ -38,6 +40,7 @@ PI-II-TIME-10/
 │   │   └── arquitetura.md      # Arquitetura do sistema
 │   ├── design/
 │   │   └── design              # Padrões visuais e identidade da interface
+│   ├── login-oracle.md         # Configuração, hash, testes e integração Oracle
 │   └── requisitos/
 │       └── requisitos.md       # Requisitos funcionais, não funcionais e regras de negócio
 │
@@ -45,8 +48,12 @@ PI-II-TIME-10/
 │   ├── package.json
 │   ├── package-lock.json
 │   ├── tsconfig.json
+│   ├── .env.example            # Modelo de configuração sem credenciais
+│   ├── scripts/
+│   │   └── gerar-hash.cjs      # Geração de hash para cadastro manual
 │   └── src/
 │       ├── index.ts            # Servidor Express e registro das rotas
+│       ├── database.ts         # Conexão Oracle com variáveis de ambiente
 │       ├── routes/             # Login, usuários, demandas, dashboard e detalhes
 │       └── data/               # Usuários, projetos, demandas e comentários de teste
 │
@@ -62,6 +69,8 @@ PI-II-TIME-10/
 
 - [Node.js](https://nodejs.org/) em versão LTS
 - npm (instalado junto com o Node.js)
+- Acesso ao Oracle com as tabelas USUARIO e PERFIL criadas (rede da faculdade ou VPN, se necessário)
+- Um usuário ativo cadastrado com senha_hash em bcrypt para testar login aprovado
 
 ### Backend
 
@@ -70,7 +79,10 @@ PI-II-TIME-10/
 cd backend
 
 # instale as dependências
-npm install
+npm ci
+
+# apenas na primeira configuração: copie o modelo e preencha as credenciais
+cp .env.example .env
 
 # compile o TypeScript e inicie o servidor em modo de desenvolvimento
 npm start
@@ -78,15 +90,19 @@ npm start
 
 O servidor escuta na porta `3000`. O comando `npm start` utiliza `tsc-watch` para compilar os arquivos de `src/` em `lib/`, executar `lib/index.js` e reiniciar o servidor após alterações compiladas com sucesso. Para encerrar, utilize `Ctrl+C` no terminal.
 
+Antes de iniciar, preencha ORACLE_USER, ORACLE_PASSWORD e ORACLE_CONNECT_STRING em backend/.env.
+Não sobrescreva um .env já configurado e não publique suas credenciais no GitHub.
+Cada integrante configura seu próprio arquivo. Consulte o [guia de login Oracle](docs/login-oracle.md).
+
 A pasta `lib/` é gerada pela compilação e não precisa ser versionada. Os arrays de teste são carregados na inicialização: demandas e comentários criados durante os testes são perdidos quando o servidor reinicia.
 
 Para verificar o funcionamento, acesse [http://localhost:3000/usuarios](http://localhost:3000/usuarios). A API disponibiliza os caminhos listados na seção de rotas; a raiz `/` não possui uma página ou resposta de apresentação.
 
 ### Frontend
 
-O frontend é composto por páginas HTML estáticas (sem processo de build). Para visualizá-lo, basta abrir os arquivos de `frontend/pages/` diretamente no navegador, começando por `login.html`, ou servi-los com uma extensão como o _Live Server_ do VS Code.
+O Express também serve o frontend, que não exige build. Com o backend rodando, abra [http://localhost:3000/pages/login.html](http://localhost:3000/pages/login.html). Esse endereço mantém a tela e a API na mesma origem para a chamada POST /login.
 
-Os scripts validam os formulários e manipulam os elementos das páginas. O login redireciona após validar o formato dos campos; filtros, cancelamento, alterações de status e comentários atuam sobre o conteúdo exibido no navegador. Essas ações não enviam requisições ao backend, e o formulário de edição não grava alterações na API.
+O login valida os campos, envia e-mail e senha à API e só redireciona após resposta de sucesso do Oracle. Nas demais telas, os scripts ainda realizam interações locais; a integração dessas operações com a API e o banco deve ser concluída pela equipe.
 
 ## Rotas da API
 
@@ -104,26 +120,22 @@ Todas as rotas abaixo usam a base `http://localhost:3000`. Para os POSTs, envie 
 | Comentários | GET | `/demandas/:id/comentarios` | Lista os comentários vinculados à demanda |
 | Comentários | POST | `/demandas/:id/comentarios` | Valida e registra um comentário com usuário e data/hora |
 
-### Login e usuários de teste
+### Login com Oracle
 
-| E-mail | Senha de teste | Perfil |
-| ------ | -------------- | ------ |
-| `admin@teste.com` | `123456` | Administrador |
-| `lider@teste.com` | `123456` | Líder de Projeto |
-| `membro@teste.com` | `123456` | Membro da Equipe |
+O login usa exclusivamente USUARIO e PERFIL no Oracle. Os usuários dos arrays locais não são credenciais de login. Cadastre um perfil e um usuário relacionado, com ativo = 'S' e senha_hash em bcrypt. O [guia](docs/login-oracle.md) explica como gerar o hash e configurar a conexão. O projeto não inclui uma conta de teste permanente no Oracle.
 
 Exemplo de corpo para `POST /login`:
 
 ```json
 {
-  "email": "admin@teste.com",
-  "senha": "123456"
+  "email": "email-cadastrado-no-oracle@example.com",
+  "senha": "senha-original-do-usuario"
 }
 ```
 
-O login retorna `200` quando as credenciais conferem, `400` quando faltam campos obrigatórios no objeto JSON e `401` quando as credenciais são inválidas. A rota autentica usuários pré-cadastrados; ela não cria usuários nem emite uma sessão ou token de acesso.
+O login retorna `200` quando as credenciais conferem e o usuário está ativo, `400` para entrada inválida, `401` para credenciais inválidas ou usuário inativo e `503` quando a consulta ao banco falha. A resposta de sucesso contém id, nome, email e perfil, sem senha ou hash. A rota não cria usuários nem emite uma sessão ou token de acesso.
 
-Essas credenciais são destinadas aos testes diretos da API. A tela de login valida o formato de usuário/e-mail e exige uma senha com pelo menos oito caracteres, maiúscula, minúscula, número e caractere especial. Por isso, a senha de teste `123456` funciona na API, mas não passa pela validação da página.
+A tela aceita e-mail e exige uma senha com pelo menos oito caracteres, maiúscula, minúscula, número e caractere especial. O gerador de hash aplica esses requisitos e o limite de 72 bytes do bcrypt.
 
 ### Filtros, busca e ordenação
 
@@ -157,7 +169,7 @@ Os tipos aceitos são `Tarefa`, `Defeito`, `Melhoria` e `Documentação`; as pri
 
 As requisições podem ser executadas no Thunder Client, Postman ou Insomnia, com o backend em execução. Consultas usam GET sem Body; login, cadastro e comentários usam POST com Body em JSON.
 
-Para conferir o login, envie o exemplo de credenciais acima e verifique o retorno `200` sem senha. Remova o campo `senha` do JSON para obter `400`, ou informe uma senha incorreta para obter `401`. A consulta `GET /usuarios` retorna os três usuários sem suas senhas.
+Para conferir o login, substitua os valores do exemplo por uma conta ativa do Oracle e verifique o retorno `200` sem senha. Remova o campo `senha` para obter `400`, informe uma senha incorreta para obter `401` ou teste a indisponibilidade do banco para obter `503`. A consulta `GET /usuarios` ainda retorna os usuários locais de exemplo, não os usuários do Oracle.
 
 Para conferir o cadastro, envie os campos obrigatórios para `POST /demandas` e consulte a listagem em seguida. Para os comentários, utilize o ID de uma demanda existente no caminho e o ID numérico de um usuário no corpo. Os dados criados ficam disponíveis às demais rotas durante a execução do servidor.
 
@@ -165,15 +177,23 @@ O projeto não possui uma suíte automatizada configurada em `npm test`.
 
 ## Dados e comportamento
 
-Os arquivos de `backend/src/data/` contêm três usuários, três projetos, dez demandas e cinco comentários como dados iniciais. As rotas compartilham esses arrays, portanto cadastros feitos pela API aparecem nas consultas e nos indicadores do dashboard. Reiniciar o servidor restaura os dados iniciais. Não há persistência em banco de dados.
+Os arquivos de `backend/src/data/` contêm dados de exemplo usados pelas rotas que ainda não foram migradas. Cadastros de demandas e comentários feitos nessas rotas ficam disponíveis durante a execução e são perdidos ao reiniciar. O login é a exceção: consulta os dados persistidos no Oracle.
 
-Os perfis retornados pelo login são **Administrador**, **Líder de Projeto** e **Membro da Equipe**. As rotas não exigem sessão ou token e não aplicam restrições de acesso por perfil.
+O perfil retornado pelo login vem da tabela PERFIL. O escopo prevê Administrador, Líder de Projeto e Membro. As rotas ainda não exigem sessão ou token e não aplicam restrições por perfil; abrir o dashboard após o login não protege as demais páginas.
+
+## Próximas integrações
+
+- Migrar as demais rotas dos arrays para o Oracle e conectar suas telas à API.
+- Preencher o banco com registros coerentes, respeitando vínculos e regras do modelo.
+- Implementar sessão, logout e autorização por perfil no backend.
+- Validar os fluxos completos de demandas, comentários, indicadores e permissões.
 
 ## Documentação
 
 - [Requisitos do sistema](docs/requisitos/requisitos.md)
 - [Arquitetura do sistema](docs/arquitetura/arquitetura.md)
 - [Design da interface](docs/design/design)
+- [Configuração e testes do login Oracle](docs/login-oracle.md)
 
 ## Equipe e contexto acadêmico
 
