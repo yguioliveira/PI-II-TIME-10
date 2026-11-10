@@ -5,35 +5,56 @@
 */
 
 import { Router } from "express";
-import { usuarios } from "../data/usuarios";
+import oracledb from "oracledb";
+import { compare } from "bcryptjs";
+import { conectarOracle } from "../database";
 
 const router = Router();
 
-router.post("/login", (req, res) => {
-    const { email, senha } = req.body;
+router.post("/login", async (req, res) => {
+    const { email, senha } = req.body ?? {};
 
-    if (!email || !senha) {
+    if (typeof email !== "string" || !email.trim() || typeof senha !== "string" || !senha || Buffer.byteLength(senha, "utf8") > 72) {
         return res.status(400).json({
             erro: "E-mail e senha são obrigatórios."
         });
     }
 
-    const usuario = usuarios.find(
-        (usuario) => usuario.email === email && usuario.senha === senha
+    let connection: oracledb.Connection | undefined;
+    try {
+    connection = await conectarOracle();
+    const resultado = await connection.execute<{
+        ID: number; NOME: string; EMAIL: string; PERFIL: string; SENHA_HASH: string;
+    }>(
+        `SELECT u.id_usuario AS id, u.nome_usuario AS nome,
+                u.email_usuario AS email, u.senha_hash, p.nome AS perfil
+         FROM USUARIO u JOIN PERFIL p ON p.id_perfil = u.id_perfil
+         WHERE u.email_usuario = :email AND u.ativo = 'S'`,
+        { email: email.trim() },
+        { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
     );
+    const usuario = resultado.rows?.[0];
 
-    if (!usuario) {
+    if (!usuario || !(await compare(senha, usuario.SENHA_HASH))) {
         return res.status(401).json({
             erro: "E-mail ou senha inválidos."
         });
     }
 
     return res.status(200).json({
-        id: usuario.id,
-        nome: usuario.nome,
-        email: usuario.email,
-        perfil: usuario.perfil
+        id: usuario.ID,
+        nome: usuario.NOME,
+        email: usuario.EMAIL,
+        perfil: usuario.PERFIL
     });
+    } catch {
+        console.error("Falha na consulta de login ao Oracle.");
+        return res.status(503).json({ erro: "Banco indisponível. Tente novamente mais tarde." });
+    } finally {
+        if (connection) {
+            try { await connection.close(); } catch { console.error("Falha ao encerrar conexão Oracle."); }
+        }
+    }
 });
 
 export default router;
