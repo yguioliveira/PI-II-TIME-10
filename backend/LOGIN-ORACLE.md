@@ -13,6 +13,17 @@ e compara a senha com senha_hash usando bcrypt. Retorna 200 quando confere,
 Esta etapa só valida credenciais; ainda não cria sessão nem protege as demais rotas.
 As outras rotas continuam usando os dados locais existentes.
 
+## Integração pela equipe
+
+- Reutilize conectarOracle, de src/database.ts, nas rotas que precisam do Oracle.
+- Cada consulta deve usar parâmetros vinculados (como :email), nunca concatenar entradas em SQL.
+- Encerre a conexão em finally, inclusive quando houver erro.
+- A resposta de sucesso do login contém id, nome, email e perfil; nunca contém senha_hash.
+- Abra as telas pelo servidor na porta 3000 para que fetch('/login') acesse a mesma origem.
+- Cada integrante precisa configurar seu próprio .env; as credenciais não acompanham o commit.
+- Sessão, logout e autorização por perfil ainda precisam ser integrados no backend pela equipe.
+  O redirecionamento para dashboard.html, sozinho, não protege páginas nem outras rotas.
+
 ## Primeiro usuário
 
 O banco precisa conter um PERFIL e um USUARIO relacionado a ele.

@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const valor = campoUsuario.value.trim();
 
         if (valor === '') {
-            marcarInvalido(campoUsuario, erroUsuario, 'Informe seu usuário ou e-mail.');
+            marcarInvalido(campoUsuario, erroUsuario, 'Informe seu e-mail.');
             return false;
         }
 
@@ -52,16 +52,12 @@ document.addEventListener('DOMContentLoaded', function () {
             marcarInvalido(campoUsuario, erroUsuario, 'Informe o e-mail completo com @ e domínio.');
             return false;
         }
-        if (valor.includes('@')) {
-            if (!REGEX_EMAIL.test(valor)) {
-                marcarInvalido(campoUsuario, erroUsuario, 'Digite um e-mail em um formato válido (ex: nome@dominio.com).');
-                return false;
-            }
-        } else if (valor.length < 3) {
-            marcarInvalido(campoUsuario, erroUsuario, 'O usuário deve ter no mínimo 3 caracteres.');
+        if (!REGEX_EMAIL.test(valor)) {
+            marcarInvalido(campoUsuario, erroUsuario, 'Digite um e-mail em um formato válido (ex: nome@dominio.com).');
             return false;
-        } else if (valor.length > 50) {
-            marcarInvalido(campoUsuario, erroUsuario, 'O usuário deve ter no máximo 50 caracteres.');
+        }
+        if (valor.length > 254) {
+            marcarInvalido(campoUsuario, erroUsuario, 'O e-mail deve ter no máximo 254 caracteres.');
             return false;
         }
 
