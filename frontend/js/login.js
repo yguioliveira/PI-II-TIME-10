@@ -44,20 +44,20 @@ document.addEventListener('DOMContentLoaded', function () {
         const valor = campoUsuario.value.trim();
 
         if (valor === '') {
-            marcarInvalido(campoUsuario, erroUsuario, 'Informe seu usuário ou e-mail.');
+            marcarInvalido(campoUsuario, erroUsuario, 'Informe seu e-mail.');
             return false;
         }
 
-        if (valor.includes('@')) {
-            if (!REGEX_EMAIL.test(valor)) {
-                marcarInvalido(campoUsuario, erroUsuario, 'Digite um e-mail em um formato válido (ex: nome@dominio.com).');
-                return false;
-            }
-        } else if (valor.length < 3) {
-            marcarInvalido(campoUsuario, erroUsuario, 'O usuário deve ter no mínimo 3 caracteres.');
+        if (!valor.includes('@')) {
+            marcarInvalido(campoUsuario, erroUsuario, 'Informe o e-mail completo com @ e domínio.');
             return false;
-        } else if (valor.length > 50) {
-            marcarInvalido(campoUsuario, erroUsuario, 'O usuário deve ter no máximo 50 caracteres.');
+        }
+        if (!REGEX_EMAIL.test(valor)) {
+            marcarInvalido(campoUsuario, erroUsuario, 'Digite um e-mail em um formato válido (ex: nome@dominio.com).');
+            return false;
+        }
+        if (valor.length > 254) {
+            marcarInvalido(campoUsuario, erroUsuario, 'O e-mail deve ter no máximo 254 caracteres.');
             return false;
         }
 
@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('requisitos-senha').style.display = 'flex';
     });
 
-    form.addEventListener('submit', function (evento) {
+    form.addEventListener('submit', async function (evento) {
         evento.preventDefault();
 
         const usuarioValido = validarUsuario();
@@ -122,7 +122,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (usuarioValido && senhaValida) {
             erroGeral.textContent = '';
-            window.location.href = 'dashboard.html';
+            const botao = document.getElementById('btn-entrar');
+            botao.disabled = true;
+            try {
+                const resposta = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: campoUsuario.value.trim(), senha: campoSenha.value }),
+                    signal: AbortSignal.timeout(15000)
+                });
+                const dados = await resposta.json();
+                if (resposta.ok) {
+                    window.location.href = 'dashboard.html';
+                } else {
+                    erroGeral.textContent = dados.erro || 'Não foi possível entrar.';
+                }
+            } catch {
+                erroGeral.textContent = 'Não foi possível acessar o servidor. Tente novamente.';
+            } finally {
+                botao.disabled = false;
+            }
         } else {
             erroGeral.textContent = 'Corrija os campos destacados antes de continuar.';
         }
