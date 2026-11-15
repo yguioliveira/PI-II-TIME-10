@@ -5,10 +5,12 @@
 -->
 
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 
 <head>
-    <title>Gerenciador de Demandas</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Demandas - Dashboard</title>
     <link rel="stylesheet" href="../css/variaveis.css">
     <link rel="stylesheet" href="../css/dashboard.css">
 </head>
@@ -17,153 +19,148 @@
 
     <div class="pagina">
 
-        <div class="menu">
+        <nav class="menu" aria-label="Menu principal">
 
             <h3>MENU</h3>
 
-            <a href="dashboard.html" class="selecionado">Dashboard</a>
+            <a href="dashboard.html" class="selecionado" aria-current="page">Dashboard</a>
             <a href="listagem-demandas.html">Demandas</a>
 
             <a href="login.html" class="sair">Sair</a>
 
-        </div>
+        </nav>
 
         <main>
 
-            <h2>Dashboard</h2>
+            <div class="cabecalho-dashboard">
+                <div>
+                    <h2>Dashboard</h2>
+                    <p class="subtitulo">
+                        Visão geral das demandas de desenvolvimento
+                    </p>
+                </div>
 
-            <p class="subtitulo">
-                Visão geral das demandas de desenvolvimento
+                <button type="button" class="botao-atualizar" id="btn-atualizar-dashboard">
+                    Atualizar indicadores
+                </button>
+            </div>
+
+            <p class="estado-carregamento" id="estado-carregamento" role="status" aria-live="polite">
+                Carregando indicadores...
             </p>
 
-            <div class="cards">
+            <p class="erro-dashboard" id="erro-dashboard" role="alert" hidden></p>
 
-                <div class="card">
+            <section class="cards" aria-label="Resumo das demandas">
+
+                <article class="card">
                     <p>Total de Demandas</p>
-                    <h3>1</h3>
-                    <p>100% do total</p>
-                </div>
+                    <h3 id="total-demandas">-</h3>
+                    <p id="percentual-total">Aguardando dados</p>
+                </article>
 
-                <div class="card">
+                <article class="card">
                     <p>Abertas</p>
-                    <h3>0</h3>
-                    <p>0% do total</p>
-                </div>
+                    <h3 id="demandas-abertas">-</h3>
+                    <p id="percentual-abertas">Aguardando dados</p>
+                </article>
 
-                <div class="card">
+                <article class="card">
                     <p>Em Andamento</p>
-                    <h3>1</h3>
-                    <p>100% do total</p>
-                </div>
+                    <h3 id="demandas-andamento">-</h3>
+                    <p id="percentual-andamento">Aguardando dados</p>
+                </article>
 
-                <div class="card">
+                <article class="card">
                     <p>Em Revisão</p>
-                    <h3>0</h3>
-                    <p>0% do total</p>
-                </div>
+                    <h3 id="demandas-revisao">-</h3>
+                    <p id="percentual-revisao">Aguardando dados</p>
+                </article>
 
-                <div class="card">
+                <article class="card">
                     <p>Concluídas</p>
-                    <h3>0</h3>
-                    <p>0% do total</p>
-                </div>
+                    <h3 id="demandas-concluidas">-</h3>
+                    <p id="percentual-concluidas">Aguardando dados</p>
+                </article>
 
-                <div class="card">
+                <article class="card">
                     <p>Canceladas</p>
-                    <h3>0</h3>
-                    <p>0% do total</p>
-                </div>
+                    <h3 id="demandas-canceladas">-</h3>
+                    <p id="percentual-canceladas">Aguardando dados</p>
+                </article>
 
-            </div>
+            </section>
 
-            <div class="blocos">
+            <section class="blocos" aria-label="Indicadores detalhados">
 
-                <div class="bloco">
+                <article class="bloco">
                     <h3>Demandas por Status</h3>
+                    <ul class="lista-indicadores" id="lista-status"></ul>
+                </article>
 
-                    <div class="mensagem">
-                        <p>Nenhuma demanda realizada</p>
-                    </div>
-                </div>
-
-                <div class="bloco">
+                <article class="bloco">
                     <h3>Demandas por Prioridade</h3>
+                    <ul class="lista-indicadores" id="lista-prioridades"></ul>
+                </article>
 
-                    <div class="mensagem">
-                        <p>Nenhuma demanda realizada</p>
-                    </div>
+                <article class="bloco">
+                    <h3>Demandas por Tipo</h3>
+                    <ul class="lista-indicadores" id="lista-tipos"></ul>
+                </article>
+
+            </section>
+
+            <section class="recentes">
+
+                <h3>Demandas Críticas em Aberto</h3>
+
+                <div class="tabela-responsiva">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Título</th>
+                                <th>Projeto</th>
+                                <th>Prioridade</th>
+                                <th>Status</th>
+                                <th>Prazo</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="demandas-criticas"></tbody>
+                    </table>
                 </div>
 
-                <div class="bloco">
-                    <h3>Top Demandas</h3>
+            </section>
 
-                    <div class="mensagem">
-                        <p>Nenhuma demanda</p>
-                    </div>
+            <section class="recentes">
+
+                <h3>Demandas Próximas do Prazo</h3>
+
+                <div class="tabela-responsiva">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Título</th>
+                                <th>Projeto</th>
+                                <th>Prioridade</th>
+                                <th>Status</th>
+                                <th>Prazo</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="demandas-proximas-prazo"></tbody>
+                    </table>
                 </div>
 
-            </div>
-
-            <div class="recentes">
-
-                <h3>Demandas Recentes</h3>
-
-                <table>
-
-                    <tr>
-                        <th>ID</th>
-                        <th>Título</th>
-                        <th>Projeto</th>
-                        <th>Tipo</th>
-                        <th>Prioridade</th>
-                        <th>Criador</th>
-                        <th>Status</th>
-                        <th>Atualizado em</th>
-                    </tr>
-
-                    <tr>
-
-                        <td>
-                            <a href="detalhes-demanda.html">000</a>
-                        </td>
-
-                        <td>
-                            <a href="detalhes-demanda.html">Demanda Teste</a>
-                        </td>
-
-                        <td>
-                            <a href="detalhes-demanda.html">TesteWeb</a>
-                        </td>
-
-                        <td>
-                            <a href="detalhes-demanda.html">Teste</a>
-                        </td>
-
-                        <td>
-                            <a href="detalhes-demanda.html">Baixa</a>
-                        </td>
-
-                        <td>
-                            <a href="detalhes-demanda.html">Desenvolvedor</a>
-                        </td>
-
-                        <td>
-                            <a href="detalhes-demanda.html">Em Andamento</a>
-                        </td>
-
-                        <td>
-                            <a href="detalhes-demanda.html">Ontem</a>
-                        </td>
-
-                    </tr>
-
-                </table>
-
-            </div>
+            </section>
 
         </main>
 
     </div>
+
+    <script src="../js/dashboard.js"></script>
 
 </body>
 
