@@ -5,11 +5,13 @@
 */
 
 import { Router, Request, Response } from "express";
-import { demandas } from "../data/demandas";
+import oracledb from "oracledb";
+import { conectarOracle } from "../database";
+import type { Demanda } from "../data/demandas";
 
 const router = Router();
 
-router.get("/dashboard", (req: Request, res: Response) => {
+router.get("/dashboard", async (req: Request, res: Response) => {
     const parametro = req.query.diasPrazo;
 
     const diasPrazo = parametro === undefined
@@ -29,6 +31,37 @@ router.get("/dashboard", (req: Request, res: Response) => {
         return res.status(400).json({
             erro: "O período deve ser um número inteiro entre 1 e 30 dias."
         });
+    }
+
+    let demandas: Demanda[];
+    let conexao: oracledb.Connection | undefined;
+    try {
+        conexao = await conectarOracle();
+        const resultado = await conexao.execute<Demanda>(
+            `SELECT d.id_demanda AS "id", d.titulo_demanda AS "titulo",
+                    NVL(d.descricao_demanda, '') AS "descricao",
+                    d.tipo_demanda AS "tipo", d.prioridade_demanda AS "prioridade",
+                    d.status_demanda AS "status", p.nome_projeto AS "projeto",
+                    u.nome_usuario AS "responsavel",
+                    TO_CHAR(d.data_criacao, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataCriacao",
+                    TO_CHAR(d.prazo_finalizacao, 'YYYY-MM-DD') AS "prazoFinalizacao"
+             FROM DEMANDA d JOIN PROJETO p ON p.id_projeto = d.id_projeto
+             LEFT JOIN USUARIO u ON u.id_usuario = d.id_responsavel
+             ORDER BY d.id_demanda`,
+            [],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        demandas = (resultado.rows ?? []).map(demanda => ({
+            ...demanda,
+            descricao: demanda.descricao ?? "",
+            responsavel: demanda.responsavel ?? ""
+        }));
+    } catch {
+        return res.status(503).json({ erro: "Não foi possível consultar as demandas no Oracle." });
+    } finally {
+        if (conexao) {
+            try { await conexao.close(); } catch { console.error("Falha ao encerrar conexão Oracle."); }
+        }
     }
 
     const status = [
