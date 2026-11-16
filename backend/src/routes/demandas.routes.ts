@@ -189,7 +189,7 @@ router.post("/demandas", async (req: Request, res: Response) => {
         }
 
         const agora = new Date();
-        const insercao = await conexao.execute<{ id: number }>(
+        const insercao = await conexao.execute<{ id: number[] }>(
             `INSERT INTO DEMANDA
                 (titulo_demanda, descricao_demanda, tipo_demanda, prioridade_demanda,
                  status_demanda, id_projeto, id_responsavel, data_criacao, data_atualizacao, prazo_finalizacao)
@@ -205,7 +205,7 @@ router.post("/demandas", async (req: Request, res: Response) => {
             },
             { autoCommit: true }
         );
-        const id = (insercao.outBinds as { id: number[] }).id[0];
+        const id = insercao.outBinds?.id[0];
         const consulta = await conexao.execute<Demanda>(
             `SELECT d.id_demanda AS "id", d.titulo_demanda AS "titulo",
                     NVL(d.descricao_demanda, '') AS "descricao", d.tipo_demanda AS "tipo",
