@@ -5,7 +5,9 @@
 */
 
 import { Router, Request, Response } from "express";
-import { demandas, Demanda } from "../data/demandas";
+import oracledb from "oracledb";
+import { conectarOracle } from "../database";
+import type { Demanda } from "../data/demandas";
 import { comentarios, Comentario } from "../data/comentarios";
 import { usuarios } from "../data/usuarios";
 
@@ -15,8 +17,19 @@ function lerId(valor: string): number | null {
     return /^\d+$/.test(valor) ? Number(valor) : null;
 }
 
-function buscarDemanda(id: number): Demanda | undefined {
-    return demandas.find((demanda) => demanda.id === id);
+async function demandaExiste(id: number): Promise<boolean> {
+    let conexao: oracledb.Connection | undefined;
+    try {
+        conexao = await conectarOracle();
+        const resultado = await conexao.execute<{ id: number }>(
+            `SELECT id_demanda AS "id" FROM DEMANDA WHERE id_demanda = :id`,
+            { id },
+            { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
+        );
+        return Boolean(resultado.rows?.length);
+    } finally {
+        if (conexao) await conexao.close();
+    }
 }
 
 function formatarComentario(comentario: Comentario) {
@@ -24,28 +37,50 @@ function formatarComentario(comentario: Comentario) {
     return { ...comentario, usuarioNome: autor ? autor.nome : null };
 }
 
-router.get("/demandas/:id", (req: Request, res: Response) => {
+router.get("/demandas/:id", async (req: Request, res: Response) => {
     const id = lerId(String(req.params.id));
     if (id === null) {
         return res.status(400).json({ erro: "O id da demanda deve ser um número inteiro." });
     }
 
-    const demanda = buscarDemanda(id);
-    if (!demanda) {
-        return res.status(404).json({ erro: "Demanda não encontrada." });
+    let conexao: oracledb.Connection | undefined;
+    try {
+        conexao = await conectarOracle();
+        const resultado = await conexao.execute<Demanda>(
+            `SELECT d.id_demanda AS "id", d.titulo_demanda AS "titulo",
+                    NVL(d.descricao_demanda, '') AS "descricao", d.tipo_demanda AS "tipo",
+                    d.prioridade_demanda AS "prioridade", d.status_demanda AS "status",
+                    p.nome_projeto AS "projeto", NVL(u.nome_usuario, '') AS "responsavel",
+                    TO_CHAR(d.data_criacao, 'YYYY-MM-DD\"T\"HH24:MI:SS') AS "dataCriacao",
+                    TO_CHAR(d.data_atualizacao, 'YYYY-MM-DD\"T\"HH24:MI:SS') AS "dataAtualizacao",
+                    TO_CHAR(d.prazo_finalizacao, 'YYYY-MM-DD') AS "prazoFinalizacao"
+             FROM DEMANDA d JOIN PROJETO p ON p.id_projeto = d.id_projeto
+             LEFT JOIN USUARIO u ON u.id_usuario = d.id_responsavel
+             WHERE d.id_demanda = :id`,
+            { id }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
+        );
+        const demanda = resultado.rows?.[0];
+        if (!demanda) return res.status(404).json({ erro: "Demanda não encontrada." });
+        return res.status(200).json(demanda);
+    } catch {
+        return res.status(503).json({ erro: "Não foi possível consultar a demanda no Oracle." });
+    } finally {
+        if (conexao) {
+            try { await conexao.close(); } catch { console.error("Falha ao encerrar conexão Oracle."); }
+        }
     }
-
-    return res.status(200).json(demanda);
 });
 
-router.get("/demandas/:id/comentarios", (req: Request, res: Response) => {
+router.get("/demandas/:id/comentarios", async (req: Request, res: Response) => {
     const id = lerId(String(req.params.id));
     if (id === null) {
         return res.status(400).json({ erro: "O id da demanda deve ser um número inteiro." });
     }
 
-    if (!buscarDemanda(id)) {
-        return res.status(404).json({ erro: "Demanda não encontrada." });
+    try {
+        if (!(await demandaExiste(id))) return res.status(404).json({ erro: "Demanda não encontrada." });
+    } catch {
+        return res.status(503).json({ erro: "Não foi possível consultar a demanda no Oracle." });
     }
 
     const lista = comentarios
@@ -56,14 +91,16 @@ router.get("/demandas/:id/comentarios", (req: Request, res: Response) => {
     return res.status(200).json(lista);
 });
 
-router.post("/demandas/:id/comentarios", (req: Request, res: Response) => {
+router.post("/demandas/:id/comentarios", async (req: Request, res: Response) => {
     const id = lerId(String(req.params.id));
     if (id === null) {
         return res.status(400).json({ erro: "O id da demanda deve ser um número inteiro." });
     }
 
-    if (!buscarDemanda(id)) {
-        return res.status(404).json({ erro: "Demanda não encontrada." });
+    try {
+        if (!(await demandaExiste(id))) return res.status(404).json({ erro: "Demanda não encontrada." });
+    } catch {
+        return res.status(503).json({ erro: "Não foi possível consultar a demanda no Oracle." });
     }
 
     const corpo: unknown = req.body;

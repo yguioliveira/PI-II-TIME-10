@@ -1,106 +1,89 @@
-/*
-    Autor: Luca Altoé
-    Projeto: Sistema de Acompanhamento de Demandas
-    Arquivo: listagem-demandas.js
-*/
-
 const campoBusca = document.querySelector("#busca");
 const campoStatus = document.querySelector("#status");
 const campoPrioridade = document.querySelector("#prioridade");
 const campoTipo = document.querySelector("#tipo");
-
 const formularioFiltros = campoBusca.closest("form");
+const corpoTabela = document.querySelector("#linhas-demandas");
+const textoResultado = document.querySelector("#texto-resultado");
+let temporizadorBusca;
 
-const tabela = document.querySelector(".tabela table");
-const linhasDemandas = Array.from(tabela.querySelectorAll("tr")).slice(1);
+formularioFiltros.addEventListener("submit", (event) => event.preventDefault());
 
-const textoResultado = document.querySelector(".tabela .texto");
-
-formularioFiltros.addEventListener("submit", function (event) {
-    event.preventDefault();
-});
-
-function normalizar(texto) {
-    return texto
-        .trim()
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
+function atualizarResumo(demandas) {
+    document.querySelector("#total-demandas").textContent = demandas.length;
+    document.querySelector("#total-abertas").textContent = demandas.filter((item) => item.status === "Aberta").length;
+    document.querySelector("#total-andamento").textContent = demandas.filter((item) => item.status === "Em andamento").length;
+    document.querySelector("#total-criticas").textContent = demandas.filter((item) => item.prioridade === "Crítica").length;
 }
 
-function linhaCorrespondeAosFiltros(linha) {
-    const titulo = linha.querySelector("td:nth-child(2)").innerText;
-    const tipo = linha.querySelector("td:nth-child(4)").innerText;
-    const prioridade = linha.querySelector("td:nth-child(5)").innerText;
-    const status = linha.querySelector("td:nth-child(7)").innerText;
-
-    const busca = normalizar(campoBusca.value);
-    const statusSelecionado = campoStatus.value;
-    const prioridadeSelecionada = campoPrioridade.value;
-    const tipoSelecionado = campoTipo.value;
-
-    const correspondeBusca =
-        busca === "" || normalizar(titulo).includes(busca);
-
-    const correspondeStatus =
-        statusSelecionado === "Todos" || normalizar(status) === normalizar(statusSelecionado);
-
-    const correspondePrioridade =
-        prioridadeSelecionada === "Todas" || normalizar(prioridade) === normalizar(prioridadeSelecionada);
-
-    const correspondeTipo =
-        tipoSelecionado === "Todos" || normalizar(tipo) === normalizar(tipoSelecionado);
-
-    return correspondeBusca && correspondeStatus && correspondePrioridade && correspondeTipo;
+function adicionarCelula(linha, texto) {
+    const celula = document.createElement("td");
+    celula.textContent = texto || "—";
+    linha.append(celula);
 }
 
-function aplicarFiltros() {
-    let quantidadeVisivel = 0;
+function criarLink(texto, arquivo, id) {
+    const link = document.createElement("a");
+    link.className = "acao";
+    link.textContent = texto;
+    link.href = `${arquivo}?id=${encodeURIComponent(id)}`;
+    return link;
+}
 
-    linhasDemandas.forEach(function (linha) {
-        const visivel = linhaCorrespondeAosFiltros(linha);
-        linha.style.display = visivel ? "" : "none";
+function renderizarDemandas(demandas) {
+    corpoTabela.replaceChildren();
+    demandas.forEach((demanda) => {
+        const linha = document.createElement("tr");
+        adicionarCelula(linha, demanda.id);
+        adicionarCelula(linha, demanda.titulo);
+        adicionarCelula(linha, demanda.projeto);
+        adicionarCelula(linha, demanda.tipo);
+        adicionarCelula(linha, demanda.prioridade);
+        adicionarCelula(linha, demanda.responsavel);
+        adicionarCelula(linha, demanda.status);
 
-        if (visivel) {
-            quantidadeVisivel++;
-        }
+        const acoes = document.createElement("td");
+        acoes.append(criarLink("Detalhes", "detalhes-demanda.html", demanda.id));
+        acoes.append(document.createTextNode(" "));
+        acoes.append(criarLink("Editar", "edicao-demanda.html", demanda.id));
+        linha.append(acoes);
+        corpoTabela.append(linha);
     });
+    textoResultado.textContent = demandas.length === 0
+        ? "Nenhuma demanda encontrada com os filtros aplicados."
+        : `Exibindo ${demandas.length} demanda(s).`;
+}
 
-    if (quantidadeVisivel === 0) {
-        textoResultado.innerText = "Nenhuma demanda encontrada com os filtros aplicados.";
-    }
-    else if (quantidadeVisivel === 1) {
-        textoResultado.innerText = "Exibindo 1 demanda encontrada.";
-    }
-    else {
-        textoResultado.innerText = `Exibindo ${quantidadeVisivel} demandas encontradas.`;
+async function carregarDemandas() {
+    const parametros = new URLSearchParams();
+    if (campoBusca.value.trim()) parametros.set("busca", campoBusca.value.trim());
+    if (campoStatus.value !== "Todos") parametros.set("status", campoStatus.value);
+    if (campoPrioridade.value !== "Todas") parametros.set("prioridade", campoPrioridade.value);
+    if (campoTipo.value !== "Todos") parametros.set("tipo", campoTipo.value);
+
+    textoResultado.textContent = "Carregando demandas...";
+    try {
+        const [resposta, respostaResumo] = await Promise.all([
+            fetch(`/demandas?${parametros.toString()}`),
+            fetch("/demandas")
+        ]);
+        const [dados, todasDemandas] = await Promise.all([resposta.json(), respostaResumo.json()]);
+        if (!resposta.ok) throw new Error(dados.erro || "Não foi possível carregar as demandas.");
+        if (!respostaResumo.ok) throw new Error(todasDemandas.erro || "Não foi possível carregar o resumo.");
+        renderizarDemandas(dados);
+        atualizarResumo(todasDemandas);
+    } catch (erro) {
+        textoResultado.textContent = erro.message || "Não foi possível carregar as demandas.";
+        corpoTabela.replaceChildren();
     }
 }
 
-campoBusca.addEventListener("input", aplicarFiltros);
-campoStatus.addEventListener("change", aplicarFiltros);
-campoPrioridade.addEventListener("change", aplicarFiltros);
-campoTipo.addEventListener("change", aplicarFiltros);
-
-document.querySelectorAll(".cancelar").forEach(function (link) {
-    link.addEventListener("click", function (event) {
-        event.preventDefault();
-
-        const linha = link.closest("tr");
-        const titulo = linha.querySelector("td:nth-child(2)").innerText.trim();
-        const celulaStatus = linha.querySelector("td:nth-child(7)");
-
-        if (celulaStatus.innerText.trim() === "Cancelada") {
-            return;
-        }
-
-        const confirmou = window.confirm(
-            `Deseja realmente cancelar a demanda "${titulo}"? Esta ação não poderá ser desfeita.`
-        );
-
-        if (confirmou) {
-            celulaStatus.innerText = "Cancelada";
-            aplicarFiltros();
-        }
-    });
+campoBusca.addEventListener("input", () => {
+    clearTimeout(temporizadorBusca);
+    temporizadorBusca = setTimeout(carregarDemandas, 250);
 });
+campoStatus.addEventListener("change", carregarDemandas);
+campoPrioridade.addEventListener("change", carregarDemandas);
+campoTipo.addEventListener("change", carregarDemandas);
+
+carregarDemandas();

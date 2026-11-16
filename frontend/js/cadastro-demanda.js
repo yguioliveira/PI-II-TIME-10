@@ -7,6 +7,7 @@ const erroprojeto = document.getElementById("erro-projeto");
 const erroPrazo = document.getElementById("erro-prazo");
 
 formulario.addEventListener("submit", function(event) {
+    event.preventDefault();
     
     // limpa as mensagens de erro antes de validar de novo
     erroTitulo.textContent = "";
@@ -85,4 +86,72 @@ formulario.addEventListener("submit", function(event) {
             return;
         }
     }
+
+    const botao = document.querySelector('button[form="form-demanda"]');
+    botao.disabled = true;
+    fetch("/demandas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            titulo,
+            descricao,
+            projeto,
+            tipo,
+            prioridade,
+            responsavel: document.getElementById("responsavel").value,
+            prazoFinalizacao: prazo || null
+        })
+    })
+        .then(async (resposta) => {
+            const dados = await resposta.json();
+            if (!resposta.ok) throw new Error(dados.erro || "Não foi possível cadastrar a demanda.");
+            window.location.href = "listagem-demandas.html";
+        })
+        .catch((erro) => {
+            let mensagem = document.getElementById("erro-servidor");
+            if (!mensagem) {
+                mensagem = document.createElement("p");
+                mensagem.id = "erro-servidor";
+                mensagem.className = "erro";
+                formulario.append(mensagem);
+            }
+            mensagem.textContent = erro.message;
+            botao.disabled = false;
+        });
 });
+
+async function carregarOpcoes() {
+    try {
+        const [respostaProjetos, respostaUsuarios] = await Promise.all([
+            fetch("/projetos"),
+            fetch("/responsaveis")
+        ]);
+        if (!respostaProjetos.ok || !respostaUsuarios.ok) throw new Error("Falha ao carregar opções.");
+        const [projetos, usuarios] = await Promise.all([respostaProjetos.json(), respostaUsuarios.json()]);
+        const campoProjeto = document.getElementById("projeto");
+        projetos.forEach((projeto) => {
+            const opcao = document.createElement("option");
+            opcao.value = projeto.nome;
+            opcao.textContent = projeto.nome;
+            campoProjeto.append(opcao);
+        });
+        const campoResponsavel = document.getElementById("responsavel");
+        usuarios.forEach((usuario) => {
+            const opcao = document.createElement("option");
+            opcao.value = usuario.nome;
+            opcao.textContent = usuario.nome;
+            campoResponsavel.append(opcao);
+        });
+    } catch (erro) {
+        let mensagem = document.getElementById("erro-servidor");
+        if (!mensagem) {
+            mensagem = document.createElement("p");
+            mensagem.id = "erro-servidor";
+            mensagem.className = "erro";
+            formulario.append(mensagem);
+        }
+        mensagem.textContent = erro.message || "Não foi possível carregar projetos e usuários.";
+    }
+}
+
+carregarOpcoes();

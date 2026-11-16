@@ -56,22 +56,22 @@
 
                 <div class="card">
                     <p>Total</p>
-                    <h3>01</h3>
+                    <h3 id="total-demandas">0</h3>
                 </div>
 
                 <div class="card">
                     <p>Abertas</p>
-                    <h3>00</h3>
+                    <h3 id="total-abertas">0</h3>
                 </div>
 
                 <div class="card">
                     <p>Em Andamento</p>
-                    <h3>01</h3>
+                    <h3 id="total-andamento">0</h3>
                 </div>
 
                 <div class="card">
                     <p>Críticas</p>
-                    <h3>00</h3>
+                    <h3 id="total-criticas">0</h3>
                 </div>
 
             </div>
@@ -140,7 +140,6 @@
                             <option>Todos</option>
                             <option>Tarefa</option>
                             <option>Defeito</option>
-                            <option>Teste</option>
                             <option>Melhoria</option>
                             <option>Documentação</option>
                         </select>
@@ -155,9 +154,7 @@
 
                 <h3>Demandas cadastradas</h3>
 
-                <p class="texto">
-                    Exibindo 1 demanda encontrada.
-                </p>
+                <p class="texto" id="texto-resultado">Carregando demandas...</p>
 
 
                 <table>
@@ -168,54 +165,12 @@
                         <th>Projeto</th>
                         <th>Tipo</th>
                         <th>Prioridade</th>
-                        <th>Criador</th>
+                        <th>Responsável</th>
                         <th>Status</th>
                         <th>Ações</th>
                     </tr>
 
-                    <tr>
-
-                        <td>000</td>
-
-                        <td>
-                            Demanda Teste
-                        </td>
-
-                        <td>
-                            TesteWeb
-                        </td>
-
-                        <td>
-                            Teste
-                        </td>
-
-                        <td>
-                            Baixa
-                        </td>
-
-                        <td>
-                            Desenvolvedor
-                        </td>
-
-                        <td>
-                            Em Andamento
-                        </td>
-
-                        <td>
-                            <a href="detalhes-demanda.html" class="acao">
-                                Detalhes
-                            </a>
-
-                            <a href="edicao-demanda.html" class="acao">
-                                Editar
-                            </a>
-
-                            <a href="#" class="cancelar">
-                                Cancelar
-                            </a>
-                        </td>
-
-                    </tr>
+                    <tbody id="linhas-demandas"></tbody>
 
                 </table>
 

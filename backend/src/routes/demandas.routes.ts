@@ -1,158 +1,229 @@
 /*
-    Autores: Luca Meira Altoé (listagem de demandas) e Miguel Victor de Moraes Horcel (cadastro de demandas e projetos)
-    Projeto: Sistema de Acompanhamento de Demandas
-    Arquivo: demandas.routes.ts
+    Rotas de consulta e cadastro de demandas e projetos.
 */
 
 import { Router, Request, Response } from "express";
-import { demandas, Demanda } from "../data/demandas";
-import { projetos } from "../data/projetos";
-import { usuarios } from "../data/usuarios";
+import oracledb from "oracledb";
+import { conectarOracle } from "../database";
+import type { Demanda } from "../data/demandas";
 
 const router = Router();
-
-// Lista os projetos de teste disponíveis para vincular às demandas.
-router.get("/projetos", (_req: Request, res: Response) => {
-    return res.status(200).json(projetos);
-});
-
-// Cadastra uma demanda validando os dados relacionados mantidos em memória.
-router.post("/demandas", (req: Request, res: Response) => {
-    const corpo: unknown = req.body;
-    if (typeof corpo !== "object" || corpo === null || Array.isArray(corpo)) {
-        return res.status(400).json({ erro: "O corpo da requisição deve ser um objeto JSON." });
-    }
-
-    const dados = corpo as Record<string, unknown>;
-    const { titulo, descricao, tipo, prioridade, projeto, responsavel, prazoFinalizacao } = dados;
-    const tiposPermitidos = ["Tarefa", "Defeito", "Melhoria", "Documentação"];
-    const prioridadesPermitidas = ["Crítica", "Alta", "Média", "Baixa"];
-
-    if (typeof titulo !== "string" || !titulo.trim()) {
-        return res.status(400).json({ erro: "O título é obrigatório e deve ser um texto não vazio." });
-    }
-    if (typeof descricao !== "string" || !descricao.trim()) {
-        return res.status(400).json({ erro: "A descrição é obrigatória e deve ser um texto não vazio." });
-    }
-    if (typeof tipo !== "string" || !tiposPermitidos.includes(tipo)) {
-        return res.status(400).json({ erro: "Tipo inválido. Use Tarefa, Defeito, Melhoria ou Documentação." });
-    }
-    if (typeof prioridade !== "string" || !prioridadesPermitidas.includes(prioridade)) {
-        return res.status(400).json({ erro: "Prioridade inválida. Use Crítica, Alta, Média ou Baixa." });
-    }
-    if (typeof projeto !== "string" || !projetos.some((item) => item.nome === projeto)) {
-        return res.status(400).json({ erro: "O projeto informado não existe." });
-    }
-    if (responsavel !== undefined && responsavel !== "" &&
-        (typeof responsavel !== "string" || !usuarios.some((usuario) => usuario.nome === responsavel))) {
-        return res.status(400).json({ erro: "O responsável informado não existe. Use um usuário cadastrado ou deixe o campo vazio." });
-    }
-    if (prazoFinalizacao !== undefined && prazoFinalizacao !== null && prazoFinalizacao !== "") {
-        const dataValida = typeof prazoFinalizacao === "string" && /^\d{4}-\d{2}-\d{2}$/.test(prazoFinalizacao) &&
-            !Number.isNaN(Date.parse(`${prazoFinalizacao}T00:00:00Z`)) &&
-            new Date(`${prazoFinalizacao}T00:00:00Z`).toISOString().slice(0, 10) === prazoFinalizacao;
-        if (!dataValida) {
-            return res.status(400).json({ erro: "Prazo inválido. Informe uma data existente no formato AAAA-MM-DD." });
-        }
-    }
-
-    const agora = new Date().toISOString();
-    const demandaCriada: Demanda & { dataAtualizacao: string } = {
-        id: Math.max(0, ...demandas.map((item) => item.id)) + 1,
-        titulo: titulo.trim(),
-        descricao: descricao.trim(),
-        tipo: tipo as Demanda["tipo"],
-        prioridade: prioridade as Demanda["prioridade"],
-        status: "Aberta",
-        projeto: projeto as string,
-        responsavel: typeof responsavel === "string" ? responsavel : "",
-        dataCriacao: agora,
-        dataAtualizacao: agora,
-        prazoFinalizacao: typeof prazoFinalizacao === "string" && prazoFinalizacao ? prazoFinalizacao : null
-    };
-
-    // O status e as datas vêm do servidor, independentemente de valores enviados pelo cliente.
-    demandas.push(demandaCriada);
-    return res.status(201).json(demandaCriada);
-});
 
 function normalizar(valor: string): string {
     return valor.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
 }
 
 function valorUnico(valor: unknown): string {
-    return typeof valor === "string" ? valor : "";
+    return typeof valor === "string" ? valor.trim() : "";
 }
 
-router.get("/demandas", (req: Request, res: Response) => {
+function erroBanco(res: Response, mensagem: string) {
+    console.error(mensagem);
+    return res.status(503).json({ erro: "Não foi possível acessar os dados no Oracle." });
+}
+
+router.get("/projetos", async (_req: Request, res: Response) => {
+    let conexao: oracledb.Connection | undefined;
+    try {
+        conexao = await conectarOracle();
+        const resultado = await conexao.execute<{ id: number; nome: string }>(
+            `SELECT id_projeto AS "id", nome_projeto AS "nome"
+             FROM PROJETO ORDER BY nome_projeto`,
+            [],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        return res.status(200).json(resultado.rows ?? []);
+    } catch {
+        return erroBanco(res, "Falha ao consultar projetos no Oracle.");
+    } finally {
+        if (conexao) {
+            try { await conexao.close(); } catch { console.error("Falha ao encerrar conexão Oracle."); }
+        }
+    }
+});
+
+router.get("/responsaveis", async (_req: Request, res: Response) => {
+    let conexao: oracledb.Connection | undefined;
+    try {
+        conexao = await conectarOracle();
+        const resultado = await conexao.execute<{ id: number; nome: string }>(
+            `SELECT id_usuario AS "id", nome_usuario AS "nome"
+             FROM USUARIO WHERE ativo = 'S' ORDER BY nome_usuario`,
+            [], { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        return res.status(200).json(resultado.rows ?? []);
+    } catch {
+        return erroBanco(res, "Falha ao consultar responsáveis no Oracle.");
+    } finally {
+        if (conexao) {
+            try { await conexao.close(); } catch { console.error("Falha ao encerrar conexão Oracle."); }
+        }
+    }
+});
+
+router.get("/demandas", async (req: Request, res: Response) => {
     const status = valorUnico(req.query.status);
     const prioridade = valorUnico(req.query.prioridade);
     const tipo = valorUnico(req.query.tipo);
     const responsavel = valorUnico(req.query.responsavel);
     const projeto = valorUnico(req.query.projeto);
     const busca = valorUnico(req.query.busca) || valorUnico(req.query.q);
-
     const statusPermitidos = ["Aberta", "Em andamento", "Em revisão", "Concluída", "Cancelada"];
     const prioridadesPermitidas = ["Crítica", "Alta", "Média", "Baixa"];
     const tiposPermitidos = ["Tarefa", "Defeito", "Melhoria", "Documentação"];
 
-    if (status && !statusPermitidos.some((valor) => normalizar(valor) === normalizar(status))) {
-        return res.status(400).json({ erro: "Status inválido. Use Aberta, Em andamento, Em revisão, Concluída ou Cancelada." });
+    if (status && !statusPermitidos.some((item) => normalizar(item) === normalizar(status))) {
+        return res.status(400).json({ erro: "Status inválido." });
     }
-
-    if (prioridade && !prioridadesPermitidas.some((valor) => normalizar(valor) === normalizar(prioridade))) {
-        return res.status(400).json({ erro: "Prioridade inválida. Use Crítica, Alta, Média ou Baixa." });
+    if (prioridade && !prioridadesPermitidas.some((item) => normalizar(item) === normalizar(prioridade))) {
+        return res.status(400).json({ erro: "Prioridade inválida." });
     }
-
-    if (tipo && !tiposPermitidos.some((valor) => normalizar(valor) === normalizar(tipo))) {
-        return res.status(400).json({ erro: "Tipo inválido. Use Tarefa, Defeito, Melhoria ou Documentação." });
+    if (tipo && !tiposPermitidos.some((item) => normalizar(item) === normalizar(tipo))) {
+        return res.status(400).json({ erro: "Tipo inválido." });
     }
-
-    let resultado = demandas.filter((demanda) => {
-        const correspondeBusca = !busca ||
-            normalizar(demanda.titulo).includes(normalizar(busca)) ||
-            normalizar(demanda.descricao).includes(normalizar(busca));
-
-        return correspondeBusca &&
-            (!status || normalizar(demanda.status) === normalizar(status)) &&
-            (!prioridade || normalizar(demanda.prioridade) === normalizar(prioridade)) &&
-            (!tipo || normalizar(demanda.tipo) === normalizar(tipo)) &&
-            (!responsavel || normalizar(demanda.responsavel) === normalizar(responsavel)) &&
-            (!projeto || normalizar(demanda.projeto) === normalizar(projeto));
-    });
 
     const ordenarPor = valorUnico(req.query.ordenarPor);
-    const direcaoValor = valorUnico(req.query.direcao);
-    const direcaoNormalizada = normalizar(direcaoValor);
-    const direcao = direcaoNormalizada === "desc" ? -1 : 1;
-    const prioridades: Record<string, number> = { "Crítica": 4, "Alta": 3, "Média": 2, "Baixa": 1 };
-    const statusOrdem: Record<string, number> = { "Aberta": 1, "Em andamento": 2, "Em revisão": 3, "Concluída": 4, "Cancelada": 5 };
-
-    const comparadores: Record<string, (a: Demanda, b: Demanda) => number> = {
-        prioridade: (a, b) => prioridades[a.prioridade] - prioridades[b.prioridade],
-        dataCriacao: (a, b) => Date.parse(a.dataCriacao) - Date.parse(b.dataCriacao),
-        prazoFinalizacao: (a, b) => {
-            if (a.prazoFinalizacao === null) return b.prazoFinalizacao === null ? 0 : 1;
-            if (b.prazoFinalizacao === null) return -1;
-            return a.prazoFinalizacao.localeCompare(b.prazoFinalizacao);
-        },
-        status: (a, b) => statusOrdem[a.status] - statusOrdem[b.status]
+    const direcaoValor = normalizar(valorUnico(req.query.direcao));
+    const colunasOrdenaveis: Record<string, string> = {
+        prioridade: "d.prioridade_demanda",
+        dataCriacao: "d.data_criacao",
+        prazoFinalizacao: "d.prazo_finalizacao",
+        status: "d.status_demanda"
     };
-
-    if (ordenarPor && !comparadores[ordenarPor]) {
-        return res.status(400).json({ erro: "Campo de ordenação inválido. Use prioridade, dataCriacao, prazoFinalizacao ou status." });
+    if (ordenarPor && !colunasOrdenaveis[ordenarPor]) {
+        return res.status(400).json({ erro: "Campo de ordenação inválido." });
     }
-
-    if (direcaoValor && direcaoNormalizada !== "asc" && direcaoNormalizada !== "desc") {
+    if (direcaoValor && direcaoValor !== "asc" && direcaoValor !== "desc") {
         return res.status(400).json({ erro: "Direção inválida. Use asc ou desc." });
     }
 
-    if (comparadores[ordenarPor]) {
-        const comparar = comparadores[ordenarPor];
-        resultado = [...resultado].sort((a, b) => direcao * comparar(a, b));
+    const condicoes: string[] = [];
+    const binds: Record<string, string> = {};
+    if (status) { condicoes.push("LOWER(d.status_demanda) = LOWER(:status)"); binds.status = status; }
+    if (prioridade) { condicoes.push("LOWER(d.prioridade_demanda) = LOWER(:prioridade)"); binds.prioridade = prioridade; }
+    if (tipo) { condicoes.push("LOWER(d.tipo_demanda) = LOWER(:tipo)"); binds.tipo = tipo; }
+    if (responsavel) { condicoes.push("LOWER(NVL(u.nome_usuario, '')) = LOWER(:responsavel)"); binds.responsavel = responsavel; }
+    if (projeto) { condicoes.push("LOWER(p.nome_projeto) = LOWER(:projeto)"); binds.projeto = projeto; }
+    if (busca) {
+        condicoes.push("(INSTR(LOWER(d.titulo_demanda), LOWER(:busca)) > 0 OR INSTR(LOWER(NVL(d.descricao_demanda, '')), LOWER(:busca)) > 0)");
+        binds.busca = busca;
     }
 
-    return res.status(200).json(resultado);
+    const ordem = ordenarPor
+        ? ` ORDER BY ${colunasOrdenaveis[ordenarPor]} ${direcaoValor || "asc"}${ordenarPor === "prazoFinalizacao" ? " NULLS LAST" : ""}`
+        : " ORDER BY d.id_demanda";
+    const sql = `SELECT d.id_demanda AS "id", d.titulo_demanda AS "titulo",
+                        NVL(d.descricao_demanda, '') AS "descricao",
+                        d.tipo_demanda AS "tipo", d.prioridade_demanda AS "prioridade",
+                        d.status_demanda AS "status", p.nome_projeto AS "projeto",
+                        NVL(u.nome_usuario, '') AS "responsavel",
+                        TO_CHAR(d.data_criacao, 'YYYY-MM-DD\"T\"HH24:MI:SS') AS "dataCriacao",
+                        TO_CHAR(d.data_atualizacao, 'YYYY-MM-DD\"T\"HH24:MI:SS') AS "dataAtualizacao",
+                        TO_CHAR(d.prazo_finalizacao, 'YYYY-MM-DD') AS "prazoFinalizacao"
+                 FROM DEMANDA d JOIN PROJETO p ON p.id_projeto = d.id_projeto
+                 LEFT JOIN USUARIO u ON u.id_usuario = d.id_responsavel
+                 ${condicoes.length ? `WHERE ${condicoes.join(" AND ")}` : ""}${ordem}`;
+
+    let conexao: oracledb.Connection | undefined;
+    try {
+        conexao = await conectarOracle();
+        const resultado = await conexao.execute<Demanda>(sql, binds, { outFormat: oracledb.OUT_FORMAT_OBJECT });
+        return res.status(200).json((resultado.rows ?? []).map((item) => ({
+            ...item,
+            descricao: item.descricao ?? "",
+            responsavel: item.responsavel ?? "",
+            prazoFinalizacao: item.prazoFinalizacao ?? null
+        })));
+    } catch {
+        return erroBanco(res, "Falha ao consultar demandas no Oracle.");
+    } finally {
+        if (conexao) {
+            try { await conexao.close(); } catch { console.error("Falha ao encerrar conexão Oracle."); }
+        }
+    }
+});
+
+router.post("/demandas", async (req: Request, res: Response) => {
+    const corpo: unknown = req.body;
+    if (typeof corpo !== "object" || corpo === null || Array.isArray(corpo)) {
+        return res.status(400).json({ erro: "O corpo da requisição deve ser um objeto JSON." });
+    }
+    const dados = corpo as Record<string, unknown>;
+    const titulo = typeof dados.titulo === "string" ? dados.titulo.trim() : "";
+    const descricao = typeof dados.descricao === "string" ? dados.descricao.trim() : "";
+    const tipo = valorUnico(dados.tipo);
+    const prioridade = valorUnico(dados.prioridade);
+    const projeto = valorUnico(dados.projeto);
+    const responsavel = valorUnico(dados.responsavel);
+    const prazoFinalizacao = valorUnico(dados.prazoFinalizacao);
+
+    if (!titulo || !descricao) return res.status(400).json({ erro: "Título e descrição são obrigatórios." });
+    if (!["Tarefa", "Defeito", "Melhoria", "Documentação"].includes(tipo)) return res.status(400).json({ erro: "Tipo inválido." });
+    if (!["Crítica", "Alta", "Média", "Baixa"].includes(prioridade)) return res.status(400).json({ erro: "Prioridade inválida." });
+    if (!projeto) return res.status(400).json({ erro: "O projeto é obrigatório." });
+    if (prazoFinalizacao && (!/^\d{4}-\d{2}-\d{2}$/.test(prazoFinalizacao) || Number.isNaN(Date.parse(`${prazoFinalizacao}T00:00:00Z`)) || new Date(`${prazoFinalizacao}T00:00:00Z`).toISOString().slice(0, 10) !== prazoFinalizacao)) {
+        return res.status(400).json({ erro: "Prazo inválido. Use uma data no formato AAAA-MM-DD." });
+    }
+
+    let conexao: oracledb.Connection | undefined;
+    try {
+        conexao = await conectarOracle();
+        const projetoResult = await conexao.execute<{ id: number }>(
+            `SELECT id_projeto AS "id" FROM PROJETO WHERE LOWER(nome_projeto) = LOWER(:nome)`,
+            { nome: projeto }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
+        );
+        const projetoId = projetoResult.rows?.[0]?.id;
+        if (projetoId === undefined) return res.status(400).json({ erro: "O projeto informado não existe." });
+
+        let responsavelId: number | null = null;
+        if (responsavel) {
+            const usuarioResult = await conexao.execute<{ id: number }>(
+                `SELECT id_usuario AS "id" FROM USUARIO WHERE LOWER(nome_usuario) = LOWER(:nome) AND ativo = 'S'`,
+                { nome: responsavel }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
+            );
+            responsavelId = usuarioResult.rows?.[0]?.id ?? null;
+            if (responsavelId === null) return res.status(400).json({ erro: "O responsável informado não existe." });
+        }
+
+        const agora = new Date();
+        const insercao = await conexao.execute<{ id: number }>(
+            `INSERT INTO DEMANDA
+                (titulo_demanda, descricao_demanda, tipo_demanda, prioridade_demanda,
+                 status_demanda, id_projeto, id_responsavel, data_criacao, data_atualizacao, prazo_finalizacao)
+             VALUES
+                (:titulo, :descricao, :tipo, :prioridade,
+                 'Aberta', :projetoId, :responsavelId, :agora, :agora, :prazo)
+             RETURNING id_demanda INTO :id`,
+            {
+                titulo, descricao, tipo, prioridade, projetoId, responsavelId,
+                agora,
+                prazo: prazoFinalizacao ? new Date(`${prazoFinalizacao}T00:00:00Z`) : null,
+                id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
+            },
+            { autoCommit: true }
+        );
+        const id = (insercao.outBinds as { id: number[] }).id[0];
+        const consulta = await conexao.execute<Demanda>(
+            `SELECT d.id_demanda AS "id", d.titulo_demanda AS "titulo",
+                    NVL(d.descricao_demanda, '') AS "descricao", d.tipo_demanda AS "tipo",
+                    d.prioridade_demanda AS "prioridade", d.status_demanda AS "status",
+                    p.nome_projeto AS "projeto", NVL(u.nome_usuario, '') AS "responsavel",
+                    TO_CHAR(d.data_criacao, 'YYYY-MM-DD\"T\"HH24:MI:SS') AS "dataCriacao",
+                    TO_CHAR(d.data_atualizacao, 'YYYY-MM-DD\"T\"HH24:MI:SS') AS "dataAtualizacao",
+                    TO_CHAR(d.prazo_finalizacao, 'YYYY-MM-DD') AS "prazoFinalizacao"
+             FROM DEMANDA d JOIN PROJETO p ON p.id_projeto = d.id_projeto
+             LEFT JOIN USUARIO u ON u.id_usuario = d.id_responsavel
+             WHERE d.id_demanda = :id`,
+            { id }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
+        );
+        return res.status(201).json(consulta.rows?.[0]);
+    } catch {
+        return erroBanco(res, "Falha ao cadastrar demanda no Oracle.");
+    } finally {
+        if (conexao) {
+            try { await conexao.close(); } catch { console.error("Falha ao encerrar conexão Oracle."); }
+        }
+    }
 });
 
 export default router;
