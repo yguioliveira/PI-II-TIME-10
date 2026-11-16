@@ -3,111 +3,83 @@
     Projeto: Sistema de Acompanhamento de Demandas
     Arquivo: detalhes-demanda.html
 -->
- 
+
 <!DOCTYPE html>
 <html lang="pt-BR">
- 
+
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Detalhes da Demanda</title>
     <link rel="stylesheet" href="../css/variaveis.css">
     <link rel="stylesheet" href="../css/detalhes-demanda.css">
 </head>
- 
+
 <body>
- 
+
     <div class="pagina">
- 
+
         <div class="menu">
- 
             <h3>MENU</h3>
- 
             <a href="dashboard.html">Dashboard</a>
             <a href="listagem-demandas.html" class="selecionado">Demandas</a>
- 
             <a href="login.html" class="sair">Sair</a>
- 
         </div>
- 
+
         <main>
- 
             <div class="cabecalho">
- 
                 <div>
                     <h2>Detalhes da Demanda</h2>
- 
-                    <p class="subtitulo">
-                        Informações sobre a demanda cadastrada
-                    </p>
+                    <p class="subtitulo">Informações sobre a demanda cadastrada</p>
                 </div>
- 
-                <a class="botao-voltar" href="listagem-demandas.html">
-                    Voltar
-                </a>
- 
+                <a class="botao-voltar" href="listagem-demandas.html">Voltar</a>
             </div>
- 
-            <div class="caixa">
- 
-                <h3>Demanda Teste</h3>
- 
-                <p>
-                    Erro ao validar sessão expirada no login.
-                </p>
- 
+        </main>
+
+    </div>
+
+    <dialog id="modal-detalhes" class="modal-detalhes" aria-labelledby="detalhes-titulo-modal">
+        <div class="detalhes-cabecalho">
+            <div>
+                <p class="detalhes-rotulo" id="detalhes-id">Demanda</p>
+                <h2 id="detalhes-titulo-modal">Detalhes da demanda</h2>
             </div>
- 
-            <div class="caixa">
- 
-                <h3>Informações</h3>
- 
-                <p>ID</p>
-                <p class="informacao">000</p>
- 
-                <p>Título</p>
-                <p class="informacao">Demanda Teste</p>
- 
-                <p>Projeto</p>
-                <p class="informacao">TesteWeb</p>
- 
-                <p>Tipo</p>
-                <p class="informacao">Teste</p>
- 
-                <p>Prioridade</p>
-                <p class="informacao">Baixa</p>
- 
-                <p>Criador</p>
-                <p class="informacao">Desenvolvedor</p>
- 
-                <p>Status atual</p>
-                <p class="informacao" id="valor-status">Em andamento</p>
- 
-                <p>Atualizado em</p>
-                <p class="informacao">Ontem</p>
- 
-                <a class="botao" href="edicao-demanda.html">
-                    Editar
-                </a>
- 
-            </div>
- 
-            <div class="caixa">
- 
-                <h3>Alterar Status</h3>
- 
-                <p>
-                    Selecione o novo status desta demanda.
-                </p>
- 
-                <form id="formulario-status" novalidate>
- 
-                    <div class="campo campo-largo">
- 
-                        <label for="novo-status">
-                            Novo status
-                        </label>
- 
-                        <select id="novo-status" required>
+            <button type="button" id="fechar-modal-detalhes" class="fechar-modal" aria-label="Fechar">×</button>
+        </div>
+
+        <p id="detalhes-carregando" class="detalhes-texto">Carregando dados da demanda...</p>
+        <p id="detalhes-erro" class="detalhes-erro-geral" role="alert" aria-live="polite" hidden></p>
+
+        <div id="detalhes-conteudo" hidden>
+
+            <section class="detalhes-caixa">
+                <h3>Descrição</h3>
+                <p id="detalhes-descricao" class="detalhes-descricao"></p>
+            </section>
+
+            <section class="detalhes-caixa">
+                <div class="detalhes-caixa-topo">
+                    <h3>Informações</h3>
+                    <a id="detalhes-editar" class="botao" href="listagem-demandas.html">Editar demanda</a>
+                </div>
+                <dl class="detalhes-grade">
+                    <div><dt>Projeto</dt><dd id="detalhes-projeto"></dd></div>
+                    <div><dt>Tipo</dt><dd id="detalhes-tipo"></dd></div>
+                    <div><dt>Prioridade</dt><dd><span id="detalhes-prioridade" class="detalhes-etiqueta"></span></dd></div>
+                    <div><dt>Status atual</dt><dd><span id="detalhes-status" class="detalhes-etiqueta"></span></dd></div>
+                    <div><dt>Responsável</dt><dd id="detalhes-responsavel"></dd></div>
+                    <div><dt>Prazo de finalização</dt><dd id="detalhes-prazo"></dd></div>
+                    <div><dt>Criada em</dt><dd id="detalhes-criacao"></dd></div>
+                    <div><dt>Atualizada em</dt><dd id="detalhes-atualizacao"></dd></div>
+                </dl>
+            </section>
+
+            <section class="detalhes-caixa">
+                <h3>Alterar status</h3>
+                <form id="detalhes-form-status" class="detalhes-form-linha" novalidate>
+                    <div class="detalhes-campo">
+                        <label for="detalhes-novo-status">Novo status</label>
+                        <select id="detalhes-novo-status" required>
                             <option value="">Selecione um status</option>
                             <option value="Aberta">Aberta</option>
                             <option value="Em andamento">Em andamento</option>
@@ -115,72 +87,37 @@
                             <option value="Concluída">Concluída</option>
                             <option value="Cancelada">Cancelada</option>
                         </select>
- 
-                        <span class="erro" id="erro-status"></span>
- 
+                        <span class="detalhes-erro" id="detalhes-erro-status"></span>
                     </div>
- 
-                    <button type="submit" class="botao">
-                        Confirmar novo status
-                    </button>
- 
+                    <button type="submit" id="detalhes-salvar-status" class="botao">Confirmar status</button>
                 </form>
- 
-            </div>
- 
-            <div class="caixa">
- 
-                <h3>Histórico</h3>
- 
-                <ol id="lista-historico">
-                    <li>Demanda criada</li>
-                    <li>Prioridade definida como Baixa</li>
-                    <li>Status definido como Em andamento</li>
-                </ol>
- 
-            </div>
- 
-            <div class="caixa">
- 
-                <h3>Comentários</h3>
- 
-                <ul id="lista-comentarios" class="comentarios">
-                    <li id="sem-comentarios">Nenhum comentário registrado.</li>
-                </ul>
- 
-                <form id="formulario-comentario" novalidate>
- 
-                    <div class="campo campo-largo">
- 
-                        <label for="comentario">
-                            Novo comentário
-                        </label>
- 
-                        <textarea
-                            id="comentario"
-                            required
-                            minlength="5"
-                            placeholder="Escreva um comentário sobre esta demanda..."
-                        ></textarea>
- 
-                        <span class="erro" id="erro-comentario"></span>
- 
+            </section>
+
+            <section class="detalhes-caixa">
+                <h3>Comentários <span id="detalhes-total-comentarios" class="detalhes-contador">0</span></h3>
+                <ul id="detalhes-lista-comentarios" class="detalhes-comentarios"></ul>
+                <form id="detalhes-form-comentario" novalidate>
+                    <div class="detalhes-campo">
+                        <label for="detalhes-autor">Autor</label>
+                        <select id="detalhes-autor">
+                            <option value="">Carregando usuários...</option>
+                        </select>
+                        <span class="detalhes-erro" id="detalhes-erro-autor"></span>
                     </div>
- 
-                    <button type="submit" class="botao">
-                        Adicionar comentário
-                    </button>
- 
+                    <div class="detalhes-campo">
+                        <label for="detalhes-comentario">Novo comentário</label>
+                        <textarea id="detalhes-comentario" maxlength="1000" placeholder="Escreva um comentário sobre esta demanda..."></textarea>
+                        <span class="detalhes-erro" id="detalhes-erro-comentario"></span>
+                    </div>
+                    <button type="submit" id="detalhes-salvar-comentario" class="botao">Adicionar comentário</button>
                 </form>
- 
-            </div>
- 
-        </main>
- 
-    </div>
- 
+            </section>
+
+        </div>
+    </dialog>
+
     <script src="../js/detalhes-demanda.js"></script>
- 
+
 </body>
- 
+
 </html>
