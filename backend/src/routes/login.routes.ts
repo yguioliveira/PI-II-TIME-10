@@ -8,6 +8,7 @@ import { Router } from "express";
 import oracledb from "oracledb";
 import { compare } from "bcryptjs";
 import { conectarOracle } from "../database";
+import { iniciarSessao, encerrarSessao } from "../sessao";
 
 const router = Router();
 
@@ -41,6 +42,8 @@ router.post("/login", async (req, res) => {
         });
     }
 
+    iniciarSessao(req, res, usuario.ID);
+    res.set("Cache-Control", "no-store");
     return res.status(200).json({
         id: usuario.ID,
         nome: usuario.NOME,
@@ -55,6 +58,12 @@ router.post("/login", async (req, res) => {
             try { await connection.close(); } catch { console.error("Falha ao encerrar conexão Oracle."); }
         }
     }
+});
+
+router.post("/logout", (req, res) => {
+    encerrarSessao(req, res);
+    res.set("Cache-Control", "no-store");
+    res.redirect(303, "/pages/login.html");
 });
 
 export default router;

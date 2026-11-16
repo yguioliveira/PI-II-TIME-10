@@ -39,7 +39,8 @@ O endereço do banco é privado: pode exigir a rede da faculdade ou VPN.
 POST /login recebe email e senha. Consulta USUARIO e PERFIL, exige ativo = 'S'
 e compara a senha com senha_hash usando bcrypt. Retorna 200 quando confere,
 401 quando não confere, 400 para entrada inválida e 503 se o banco estiver indisponível.
-Esta etapa só valida credenciais; ainda não cria sessão nem protege as demais rotas.
+Após validar as credenciais, o backend cria uma sessão e envia um cookie HttpOnly.
+As rotas de negócio exigem esse cookie; o botão Sair encerra a sessão via POST /logout.
 As outras rotas continuam usando os dados locais existentes.
 
 ## Integração pela equipe

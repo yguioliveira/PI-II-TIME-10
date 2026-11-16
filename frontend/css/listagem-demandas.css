@@ -66,6 +66,18 @@ body {
     background-color: var(--cor-cancelar-hover);
 }
 
+.menu .sair button {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--cor-texto);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
 
 /*Pagina*/
 main {

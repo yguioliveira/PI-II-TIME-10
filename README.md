@@ -145,7 +145,7 @@ Exemplo de corpo para `POST /login`:
 }
 ```
 
-O login retorna `200` quando as credenciais conferem e o usuário está ativo, `400` para entrada inválida, `401` para credenciais inválidas ou usuário inativo e `503` quando a consulta ao banco falha. A resposta de sucesso contém id, nome, email e perfil, sem senha ou hash. A rota não cria usuários nem emite uma sessão ou token de acesso.
+O login retorna `200` quando as credenciais conferem e o usuário está ativo, `400` para entrada inválida, `401` para credenciais inválidas ou usuário inativo e `503` quando a consulta ao banco falha. A resposta de sucesso contém id, nome, email e perfil, sem senha ou hash, e inicia a sessão.
 
 A tela aceita e-mail e exige uma senha com pelo menos oito caracteres, maiúscula, minúscula, número e caractere especial. O gerador de hash aplica esses requisitos e o limite de 72 bytes do bcrypt.
 
@@ -191,11 +191,11 @@ O projeto não possui uma suíte automatizada configurada em `npm test`.
 
 A dashboard e os formulários usam os dados do Oracle. A modelagem define `COMENTARIO.TEXTO` e `COMENTARIO.DATA_HORA`. Se Detalhes retornar `503` nos comentários, confira se a revisão do backend usa essas colunas na leitura e na gravação; versões com `TEXTO_COMENTARIO` e `DATA_COMENTARIO` são incompatíveis com o script de criação deste guia.
 
-O perfil retornado pelo login vem da tabela PERFIL. O escopo prevê Administrador, Líder de Projeto e Membro. As rotas ainda não exigem sessão ou token e não aplicam restrições por perfil; abrir o dashboard após o login não protege as demais páginas.
+O perfil retornado pelo login vem da tabela PERFIL. As páginas internas e as rotas de negócio exigem uma sessão válida. Após o login, o navegador recebe um cookie HttpOnly; para testar a API em um cliente HTTP, mantenha os cookies entre requisições. O botão Sair envia `POST /logout` e encerra a sessão no servidor. A sessão expira em oito horas e é perdida quando o backend reinicia.
 
 ## Próximas integrações
 
-- Implementar sessão, logout e autorização por perfil no backend.
+- Aplicar as permissões de Administrador, Líder de Projeto e Membro e o acesso por vínculo ao projeto.
 - Completar as regras de transição e cancelamento e registrar automaticamente o histórico de alterações.
 - Validar os fluxos completos de demandas, comentários, indicadores e permissões.
 
