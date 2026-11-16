@@ -8,6 +8,8 @@ const campoBusca = document.querySelector("#busca");
 const campoStatus = document.querySelector("#status");
 const campoPrioridade = document.querySelector("#prioridade");
 const campoTipo = document.querySelector("#tipo");
+const campoOrdenarPor = document.querySelector("#ordenar-por");
+const campoDirecaoOrdenacao = document.querySelector("#direcao-ordenacao");
 const formularioFiltros = campoBusca.closest("form");
 const corpoTabela = document.querySelector("#linhas-demandas");
 const textoResultado = document.querySelector("#texto-resultado");
@@ -26,6 +28,14 @@ function adicionarCelula(linha, texto) {
     const celula = document.createElement("td");
     celula.textContent = texto || "—";
     linha.append(celula);
+}
+
+function formatarData(valor) {
+    if (!valor) return "—";
+    const partes = String(valor).split("T")[0].split("-");
+    if (partes.length !== 3) return valor;
+    const [ano, mes, dia] = partes;
+    return `${dia}/${mes}/${ano}`;
 }
 
 function criarLink(texto, arquivo, id) {
@@ -56,6 +66,8 @@ function renderizarDemandas(demandas) {
         adicionarCelula(linha, demanda.prioridade);
         adicionarCelula(linha, demanda.responsavel);
         adicionarCelula(linha, demanda.status);
+        adicionarCelula(linha, formatarData(demanda.dataCriacao));
+        adicionarCelula(linha, formatarData(demanda.prazoFinalizacao));
 
         const acoes = document.createElement("td");
         acoes.append(criarLink("Detalhes", "detalhes-demanda.html", demanda.id));
@@ -75,6 +87,10 @@ async function carregarDemandas() {
     if (campoStatus.value !== "Todos") parametros.set("status", campoStatus.value);
     if (campoPrioridade.value !== "Todas") parametros.set("prioridade", campoPrioridade.value);
     if (campoTipo.value !== "Todos") parametros.set("tipo", campoTipo.value);
+    if (campoOrdenarPor.value) {
+        parametros.set("ordenarPor", campoOrdenarPor.value);
+        parametros.set("direcao", campoDirecaoOrdenacao.value);
+    }
 
     textoResultado.textContent = "Carregando demandas...";
     try {
@@ -100,6 +116,8 @@ campoBusca.addEventListener("input", () => {
 campoStatus.addEventListener("change", carregarDemandas);
 campoPrioridade.addEventListener("change", carregarDemandas);
 campoTipo.addEventListener("change", carregarDemandas);
+campoOrdenarPor.addEventListener("change", carregarDemandas);
+campoDirecaoOrdenacao.addEventListener("change", carregarDemandas);
 window.addEventListener("demandas:atualizar", carregarDemandas);
 
 carregarDemandas();
