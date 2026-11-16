@@ -133,7 +133,6 @@ router.post("/demandas/:id/comentarios", async (req: Request, res: Response) => 
     }
 });
 
-// Altera somente o status, respeitando a regra: "Em andamento" não vai direto para "Concluída".
 router.patch("/demandas/:id/status", async (req: Request, res: Response) => {
     const id = lerId(String(req.params.id));
     if (id === null) {
