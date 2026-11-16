@@ -1,3 +1,9 @@
+/*
+    Autor: Luca Altoé
+    Projeto: Sistema de Acompanhamento de Demandas
+    Arquivo: listagem-demandas.js
+*/
+
 const campoBusca = document.querySelector("#busca");
 const campoStatus = document.querySelector("#status");
 const campoPrioridade = document.querySelector("#prioridade");

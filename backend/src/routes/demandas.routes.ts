@@ -1,7 +1,10 @@
 /*
-    Rotas de consulta e cadastro de demandas e projetos.
+    Autores: Luca Meira Altoé (listagem de demandas) e Miguel Victor de Moraes Horcel (cadastro de demandas e projetos)
+    Projeto: Sistema de Acompanhamento de Demandas
+    Arquivo: demandas.routes.ts
 */
 
+/* Rotas de consulta e cadastro de demandas e projetos */
 import { Router, Request, Response } from "express";
 import oracledb from "oracledb";
 import { conectarOracle } from "../database";
