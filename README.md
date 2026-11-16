@@ -40,9 +40,9 @@ PI-II-TIME-10/
 │   │   └── arquitetura.md      # Arquitetura do sistema
 │   ├── design/
 │   │   └── design              # Padrões visuais e identidade da interface
-│   ├── login-oracle.md         # Configuração, hash, testes e integração Oracle
-│   ├── 01-criar-tabelas.sql    # Estrutura completa do banco Oracle
-│   ├── 02-inserir-dados-teste.sql # Carga fictícia para demonstração
+│   ├── oracle/
+│   │   ├── 01-criar-tabelas.sql
+│   │   └── 02-inserir-dados-teste.sql
 │   └── requisitos/
 │       └── requisitos.md       # Requisitos funcionais, não funcionais e regras de negócio
 │
@@ -77,10 +77,10 @@ PI-II-TIME-10/
 
 No SQL Developer, conecte-se a um **esquema de teste vazio** com permissão para criar tabelas. Execute como script (F5), na ordem:
 
-1. [Criar as tabelas](docs/01-criar-tabelas.sql): perfis, usuários, projetos, participações, demandas, comentários e histórico.
-2. [Inserir os dados fictícios](docs/02-inserir-dados-teste.sql): três perfis, quatro usuários (um inativo), dois projetos, cinco demandas, comentários e um exemplo de histórico.
+1. [Criar as tabelas](docs/oracle/01-criar-tabelas.sql): perfis, usuários, projetos, participações, demandas, comentários e histórico.
+2. [Inserir os dados fictícios](docs/oracle/02-inserir-dados-teste.sql): três perfis, quatro usuários (um inativo), dois projetos, cinco demandas, comentários e um exemplo de histórico.
 
-Execute cada script uma vez. Eles não apagam dados existentes. Se o seu esquema já estiver preparado, não rode os scripts novamente. Use a criação completa acima em vez do script isolado antigo em `docs/comentarios`; ele contém nomes de colunas diferentes da modelagem do grupo.
+Execute cada script uma vez. Eles não apagam dados existentes. Se o seu esquema já estiver preparado, não rode os scripts novamente.
 
 ### Backend
 
@@ -102,7 +102,7 @@ O servidor escuta na porta `3000`. O comando `npm start` utiliza `tsc-watch` par
 
 Antes de iniciar, preencha ORACLE_USER, ORACLE_PASSWORD e ORACLE_CONNECT_STRING em backend/.env.
 Não sobrescreva um .env já configurado e não publique suas credenciais no GitHub.
-Cada integrante configura seu próprio arquivo. Consulte o [guia de login Oracle](docs/login-oracle.md).
+Cada integrante configura seu próprio arquivo.
 
 A pasta `lib/` é gerada pela compilação e não precisa ser versionada. Os registros gravados no Oracle continuam disponíveis depois que o servidor reinicia.
 
@@ -134,7 +134,7 @@ Todas as rotas abaixo usam a base `http://localhost:3000`. Para os POSTs, envie 
 
 ### Login com Oracle
 
-O login consulta `USUARIO` e `PERFIL` no Oracle. A carga inicial inclui `admin.demo@pi.example`, `lider.demo@pi.example` e `membro.demo@pi.example` como contas ativas, além de `inativo.demo@pi.example` para testar a recusa de acesso. Use a senha fictícia `DemoPI@2026` **somente no ambiente de teste**. O SQL contém apenas os hashes, e a senha de conexão do Oracle continua fora do Git. Para criar outras contas, consulte o [guia de login](docs/login-oracle.md).
+O login consulta `USUARIO` e `PERFIL` no Oracle. A carga inicial inclui `admin.demo@pi.example`, `lider.demo@pi.example` e `membro.demo@pi.example` como contas ativas, além de `inativo.demo@pi.example` para testar a recusa de acesso. Use a senha fictícia `DemoPI@2026` **somente no ambiente de teste**. O SQL contém apenas os hashes, e a senha de conexão do Oracle continua fora do Git. Para gerar o hash de outras contas, use o [script de geração de hash](backend/scripts/gerar-hash.cjs).
 
 Exemplo de corpo para `POST /login`:
 
@@ -204,7 +204,6 @@ O perfil retornado pelo login vem da tabela PERFIL. As páginas internas e as ro
 - [Requisitos do sistema](docs/requisitos/requisitos.md)
 - [Arquitetura do sistema](docs/arquitetura/arquitetura.md)
 - [Design da interface](docs/design/design)
-- [Configuração e testes do login Oracle](docs/login-oracle.md)
 
 ## Equipe e contexto acadêmico
 
