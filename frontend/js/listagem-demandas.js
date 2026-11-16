@@ -1,5 +1,5 @@
 /*
-    Autor: Luca Altoé
+    Autor: Miguel Victor de Moraes Horcel
     Projeto: Sistema de Acompanhamento de Demandas
     Arquivo: listagem-demandas.js
 */
@@ -36,6 +36,15 @@ function criarLink(texto, arquivo, id) {
     return link;
 }
 
+function criarBotaoEditar(id) {
+    const botao = document.createElement("button");
+    botao.className = "acao";
+    botao.type = "button";
+    botao.textContent = "Editar";
+    botao.addEventListener("click", () => window.abrirEdicaoDemanda?.(id));
+    return botao;
+}
+
 function renderizarDemandas(demandas) {
     corpoTabela.replaceChildren();
     demandas.forEach((demanda) => {
@@ -51,7 +60,7 @@ function renderizarDemandas(demandas) {
         const acoes = document.createElement("td");
         acoes.append(criarLink("Detalhes", "detalhes-demanda.html", demanda.id));
         acoes.append(document.createTextNode(" "));
-        acoes.append(criarLink("Editar", "edicao-demanda.html", demanda.id));
+        acoes.append(criarBotaoEditar(demanda.id));
         linha.append(acoes);
         corpoTabela.append(linha);
     });
@@ -91,5 +100,6 @@ campoBusca.addEventListener("input", () => {
 campoStatus.addEventListener("change", carregarDemandas);
 campoPrioridade.addEventListener("change", carregarDemandas);
 campoTipo.addEventListener("change", carregarDemandas);
+window.addEventListener("demandas:atualizar", carregarDemandas);
 
 carregarDemandas();

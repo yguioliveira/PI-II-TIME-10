@@ -2,7 +2,7 @@
 
 Sistema para organizar demandas de desenvolvimento vinculadas a projetos, como tarefas, defeitos, melhorias e documentação. Desenvolvido no curso de Engenharia de Software, na disciplina de **Projeto Integrador II**.
 
-O repositório reúne uma interface em HTML, CSS e JavaScript e uma API em Node.js, Express e TypeScript. O login já consulta usuários no Oracle e verifica senhas com bcrypt. As demais rotas ainda usam dados em memória para demandas, projetos, usuários de exemplo, comentários e indicadores.
+O repositório reúne uma interface em HTML, CSS e JavaScript e uma API em Node.js, Express e TypeScript. Login, projetos, responsáveis e operações de cadastro, listagem e edição de demandas consultam o Oracle. Comentários e indicadores ainda incluem integrações em memória.
 
 ## Funcionalidades
 
@@ -14,7 +14,7 @@ O repositório reúne uma interface em HTML, CSS e JavaScript e uma API em Node.
 - Consulta e registro de comentários com identificação do usuário e data/hora;
 - Dashboard com contagens por status, prioridade e tipo, demandas críticas em aberto e próximas do prazo.
 
-A interface contém telas de login, dashboard, listagem, cadastro, detalhes e edição. A tela de login está integrada à API e ao Oracle. As demais telas ainda precisam ter sua integração e persistência concluídas pela equipe.
+A interface contém telas de login, dashboard, listagem, detalhes e formulários de demanda em modal na listagem. O cadastro e a edição usam a API e persistem no Oracle.
 
 ## Tecnologias utilizadas
 
@@ -102,7 +102,7 @@ Para verificar o funcionamento, acesse [http://localhost:3000/usuarios](http://l
 
 O Express também serve o frontend, que não exige build. Com o backend rodando, abra [http://localhost:3000/pages/login.html](http://localhost:3000/pages/login.html). Esse endereço mantém a tela e a API na mesma origem para a chamada POST /login.
 
-O login valida os campos, envia e-mail e senha à API e só redireciona após resposta de sucesso do Oracle. Nas demais telas, os scripts ainda realizam interações locais; a integração dessas operações com a API e o banco deve ser concluída pela equipe.
+O login valida os campos, envia e-mail e senha à API e só redireciona após resposta de sucesso do Oracle. A listagem permite abrir um modal para cadastrar ou editar uma demanda.
 
 ## Rotas da API
 
@@ -111,12 +111,13 @@ Todas as rotas abaixo usam a base `http://localhost:3000`. Para os POSTs, envie 
 | Tela ou área | Método | Rota | Comportamento |
 | ------------ | ------ | ---- | ------------- |
 | Login | POST | `/login` | Confere e-mail e senha; retorna dados e perfil sem senha |
-| Usuários | GET | `/usuarios` | Lista os usuários de teste sem senhas |
+| Usuários | GET | `/usuarios` | Lista usuários ativos do Oracle sem senhas |
 | Dashboard | GET | `/dashboard` | Retorna totais, agrupamentos, críticas em aberto e próximas do prazo |
 | Listagem | GET | `/demandas` | Lista demandas com filtros, busca e ordenação |
-| Cadastro | POST | `/demandas` | Valida e cria uma demanda em memória |
-| Projetos | GET | `/projetos` | Lista os projetos de teste |
-| Detalhes | GET | `/demandas/:id` | Retorna os dados de uma demanda |
+| Cadastro | POST | `/demandas` | Valida prazo com BrasilAPI e cria a demanda no Oracle |
+| Projetos | GET | `/projetos` | Lista projetos do Oracle |
+| Detalhes e edição | GET | `/demandas/:id` | Retorna os dados de uma demanda do Oracle |
+| Edição | PUT | `/demandas/:id` | Valida prazo com BrasilAPI e atualiza a demanda no Oracle |
 | Comentários | GET | `/demandas/:id/comentarios` | Lista os comentários vinculados à demanda |
 | Comentários | POST | `/demandas/:id/comentarios` | Valida e registra um comentário com usuário e data/hora |
 
@@ -155,7 +156,7 @@ Exemplos de caminhos para testar:
 
 `POST /demandas` exige `titulo`, `descricao`, `tipo`, `prioridade` e `projeto`. O projeto é informado pelo nome cadastrado. O campo opcional `responsavel` também usa o nome de um usuário existente e pode ser omitido ou enviado como texto vazio.
 
-Os tipos aceitos são `Tarefa`, `Defeito`, `Melhoria` e `Documentação`; as prioridades são `Crítica`, `Alta`, `Média` e `Baixa`. O campo opcional `prazoFinalizacao` deve conter uma data existente no formato `AAAA-MM-DD`. O servidor define automaticamente o status `Aberta`, `dataCriacao` e `dataAtualizacao`, retornando `201` no sucesso ou `400` para dados inválidos.
+Os tipos aceitos são `Tarefa`, `Defeito`, `Melhoria` e `Documentação`; as prioridades são `Crítica`, `Alta`, `Média` e `Baixa`. O campo opcional `prazoFinalizacao` deve conter uma data existente no formato `AAAA-MM-DD` e não pode ser feriado nacional. A validação consulta BrasilAPI no backend. O servidor define automaticamente o status `Aberta`, `dataCriacao` e `dataAtualizacao`, retornando `201` no cadastro ou `400` para dados inválidos. O PUT exige os mesmos campos editáveis, permite deixar prazo e responsável vazios e atualiza `dataAtualizacao`.
 
 `POST /demandas/:id/comentarios` recebe `texto` não vazio e `usuarioId` numérico de um usuário existente. O servidor vincula o comentário à demanda e registra a data/hora automaticamente. Retorna `201` no sucesso, `400` para dados inválidos e `404` quando a demanda não existe. As consultas de detalhes e comentários também retornam `404` para demandas inexistentes.
 
@@ -171,13 +172,13 @@ As requisições podem ser executadas no Thunder Client, Postman ou Insomnia, co
 
 Para conferir o login, substitua os valores do exemplo por uma conta ativa do Oracle e verifique o retorno `200` sem senha. Remova o campo `senha` para obter `400`, informe uma senha incorreta para obter `401` ou teste a indisponibilidade do banco para obter `503`. A consulta `GET /usuarios` ainda retorna os usuários locais de exemplo, não os usuários do Oracle.
 
-Para conferir o cadastro, envie os campos obrigatórios para `POST /demandas` e consulte a listagem em seguida. Para os comentários, utilize o ID de uma demanda existente no caminho e o ID numérico de um usuário no corpo. Os dados criados ficam disponíveis às demais rotas durante a execução do servidor.
+Para conferir o cadastro e a edição, envie os campos ao Oracle por `POST /demandas` ou `PUT /demandas/:id`. A validação de feriados requer conexão externa com BrasilAPI. Para os comentários, utilize o ID de uma demanda existente no caminho e o ID numérico de um usuário no corpo.
 
 O projeto não possui uma suíte automatizada configurada em `npm test`.
 
 ## Dados e comportamento
 
-Os arquivos de `backend/src/data/` contêm dados de exemplo usados pelas rotas que ainda não foram migradas. Cadastros de demandas e comentários feitos nessas rotas ficam disponíveis durante a execução e são perdidos ao reiniciar. O login é a exceção: consulta os dados persistidos no Oracle.
+Os arquivos de `backend/src/data/` ainda servem dados de exemplo para rotas que não fazem parte desta integração, como comentários e indicadores. Demandas, projetos, usuários e responsáveis consultados por este fluxo vêm do Oracle.
 
 O perfil retornado pelo login vem da tabela PERFIL. O escopo prevê Administrador, Líder de Projeto e Membro. As rotas ainda não exigem sessão ou token e não aplicam restrições por perfil; abrir o dashboard após o login não protege as demais páginas.
 

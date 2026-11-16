@@ -1,5 +1,6 @@
 /*
-    Autores: Luca Meira Altoé (listagem de demandas) e Miguel Victor de Moraes Horcel (cadastro de demandas e projetos)
+    Autor: Miguel Victor de Moraes Horcel
+    Colaboração existente: Luca Meira Altoé (listagem de demandas)
     Projeto: Sistema de Acompanhamento de Demandas
     Arquivo: demandas.routes.ts
 */
@@ -23,6 +24,24 @@ function valorUnico(valor: unknown): string {
 function erroBanco(res: Response, mensagem: string) {
     console.error(mensagem);
     return res.status(503).json({ erro: "Não foi possível acessar os dados no Oracle." });
+}
+
+// A BrasilAPI é consultada no servidor, evitando confiar só na validação do navegador.
+async function validarPrazoFeriado(data: string): Promise<boolean> {
+    if (!data) return false;
+    const ano = data.slice(0, 4);
+    const resposta = await fetch(`https://brasilapi.com.br/api/feriados/v1/${ano}`, {
+        signal: AbortSignal.timeout(7000)
+    });
+    if (!resposta.ok) throw new Error("Não foi possível consultar o calendário de feriados.");
+    const feriados = await resposta.json() as Array<{ date?: string }>;
+    return feriados.some((feriado) => feriado.date === data);
+}
+
+function dataValida(data: string): boolean {
+    return !data || (/^\d{4}-\d{2}-\d{2}$/.test(data)
+        && !Number.isNaN(Date.parse(`${data}T00:00:00Z`))
+        && new Date(`${data}T00:00:00Z`).toISOString().slice(0, 10) === data);
 }
 
 router.get("/projetos", async (_req: Request, res: Response) => {
@@ -146,6 +165,35 @@ router.get("/demandas", async (req: Request, res: Response) => {
     }
 });
 
+// Retorna um registro para preencher o formulário de edição.
+router.get("/demandas/:id", async (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ erro: "O id da demanda deve ser um número inteiro positivo." });
+    let conexao: oracledb.Connection | undefined;
+    try {
+        conexao = await conectarOracle();
+        const resultado = await conexao.execute<Demanda>(
+            `SELECT d.id_demanda AS "id", d.titulo_demanda AS "titulo",
+                    NVL(d.descricao_demanda, '') AS "descricao", d.tipo_demanda AS "tipo",
+                    d.prioridade_demanda AS "prioridade", d.status_demanda AS "status",
+                    p.nome_projeto AS "projeto", NVL(u.nome_usuario, '') AS "responsavel",
+                    TO_CHAR(d.data_criacao, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataCriacao",
+                    TO_CHAR(d.data_atualizacao, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataAtualizacao",
+                    TO_CHAR(d.prazo_finalizacao, 'YYYY-MM-DD') AS "prazoFinalizacao"
+             FROM DEMANDA d JOIN PROJETO p ON p.id_projeto = d.id_projeto
+             LEFT JOIN USUARIO u ON u.id_usuario = d.id_responsavel
+             WHERE d.id_demanda = :id`,
+            { id }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
+        );
+        if (!resultado.rows?.[0]) return res.status(404).json({ erro: "Demanda não encontrada." });
+        return res.status(200).json({ ...resultado.rows[0], descricao: resultado.rows[0].descricao ?? "", responsavel: resultado.rows[0].responsavel ?? "", prazoFinalizacao: resultado.rows[0].prazoFinalizacao ?? "" });
+    } catch {
+        return erroBanco(res, "Falha ao consultar demanda no Oracle.");
+    } finally {
+        if (conexao) { try { await conexao.close(); } catch { console.error("Falha ao encerrar conexão Oracle."); } }
+    }
+});
+
 router.post("/demandas", async (req: Request, res: Response) => {
     const corpo: unknown = req.body;
     if (typeof corpo !== "object" || corpo === null || Array.isArray(corpo)) {
@@ -164,8 +212,14 @@ router.post("/demandas", async (req: Request, res: Response) => {
     if (!["Tarefa", "Defeito", "Melhoria", "Documentação"].includes(tipo)) return res.status(400).json({ erro: "Tipo inválido." });
     if (!["Crítica", "Alta", "Média", "Baixa"].includes(prioridade)) return res.status(400).json({ erro: "Prioridade inválida." });
     if (!projeto) return res.status(400).json({ erro: "O projeto é obrigatório." });
-    if (prazoFinalizacao && (!/^\d{4}-\d{2}-\d{2}$/.test(prazoFinalizacao) || Number.isNaN(Date.parse(`${prazoFinalizacao}T00:00:00Z`)) || new Date(`${prazoFinalizacao}T00:00:00Z`).toISOString().slice(0, 10) !== prazoFinalizacao)) {
+    if (!dataValida(prazoFinalizacao)) {
         return res.status(400).json({ erro: "Prazo inválido. Use uma data no formato AAAA-MM-DD." });
+    }
+    try {
+        if (await validarPrazoFeriado(prazoFinalizacao)) return res.status(400).json({ erro: "O prazo de finalização não pode cair em um feriado nacional." });
+    } catch (erro) {
+        console.error("Falha na validação externa de feriados.", erro);
+        return res.status(503).json({ erro: "Não foi possível validar o prazo. Tente novamente." });
     }
 
     let conexao: oracledb.Connection | undefined;
@@ -226,6 +280,74 @@ router.post("/demandas", async (req: Request, res: Response) => {
         if (conexao) {
             try { await conexao.close(); } catch { console.error("Falha ao encerrar conexão Oracle."); }
         }
+    }
+});
+
+// Atualiza os campos editáveis da demanda e registra a nova data de atualização.
+router.put("/demandas/:id", async (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ erro: "O id da demanda deve ser um número inteiro positivo." });
+    const corpo: unknown = req.body;
+    if (typeof corpo !== "object" || corpo === null || Array.isArray(corpo)) return res.status(400).json({ erro: "O corpo da requisição deve ser um objeto JSON." });
+    const dados = corpo as Record<string, unknown>;
+    const titulo = typeof dados.titulo === "string" ? dados.titulo.trim() : "";
+    const descricao = typeof dados.descricao === "string" ? dados.descricao.trim() : "";
+    const tipo = valorUnico(dados.tipo);
+    const prioridade = valorUnico(dados.prioridade);
+    const projeto = valorUnico(dados.projeto);
+    const responsavel = valorUnico(dados.responsavel);
+    const prazoFinalizacao = valorUnico(dados.prazoFinalizacao);
+    if (!titulo || !descricao || !projeto) return res.status(400).json({ erro: "Título, descrição e projeto são obrigatórios." });
+    if (! ["Tarefa", "Defeito", "Melhoria", "Documentação"].includes(tipo)) return res.status(400).json({ erro: "Tipo inválido." });
+    if (! ["Crítica", "Alta", "Média", "Baixa"].includes(prioridade)) return res.status(400).json({ erro: "Prioridade inválida." });
+    if (!dataValida(prazoFinalizacao)) return res.status(400).json({ erro: "Prazo inválido. Use uma data no formato AAAA-MM-DD." });
+    try {
+        if (await validarPrazoFeriado(prazoFinalizacao)) return res.status(400).json({ erro: "O prazo de finalização não pode cair em um feriado nacional." });
+    } catch (erro) {
+        console.error("Falha na validação externa de feriados.", erro);
+        return res.status(503).json({ erro: "Não foi possível validar o prazo. Tente novamente." });
+    }
+
+    let conexao: oracledb.Connection | undefined;
+    try {
+        conexao = await conectarOracle();
+        const existente = await conexao.execute(`SELECT id_demanda FROM DEMANDA WHERE id_demanda = :id`, { id });
+        if (!existente.rows?.length) return res.status(404).json({ erro: "Demanda não encontrada." });
+        const projetoResult = await conexao.execute<{ id: number }>(`SELECT id_projeto AS "id" FROM PROJETO WHERE LOWER(nome_projeto) = LOWER(:nome)`, { nome: projeto }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 });
+        const projetoId = projetoResult.rows?.[0]?.id;
+        if (projetoId === undefined) return res.status(400).json({ erro: "O projeto informado não existe." });
+        let responsavelId: number | null = null;
+        if (responsavel) {
+            const usuarioResult = await conexao.execute<{ id: number }>(`SELECT id_usuario AS "id" FROM USUARIO WHERE LOWER(nome_usuario) = LOWER(:nome) AND ativo = 'S'`, { nome: responsavel }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 });
+            responsavelId = usuarioResult.rows?.[0]?.id ?? null;
+            if (responsavelId === null) return res.status(400).json({ erro: "O responsável informado não existe ou está inativo." });
+        }
+        await conexao.execute(
+            `UPDATE DEMANDA SET titulo_demanda = :titulo, descricao_demanda = :descricao,
+                 tipo_demanda = :tipo, prioridade_demanda = :prioridade,
+                 id_projeto = :projetoId, id_responsavel = :responsavelId,
+                 prazo_finalizacao = :prazo, data_atualizacao = :atualizadaEm
+             WHERE id_demanda = :id`,
+            { id, titulo, descricao, tipo, prioridade, projetoId, responsavelId,
+                prazo: prazoFinalizacao ? new Date(`${prazoFinalizacao}T00:00:00Z`) : null, atualizadaEm: new Date() },
+            { autoCommit: true }
+        );
+        const resultado = await conexao.execute<Demanda>(
+            `SELECT d.id_demanda AS "id", d.titulo_demanda AS "titulo", NVL(d.descricao_demanda, '') AS "descricao",
+                    d.tipo_demanda AS "tipo", d.prioridade_demanda AS "prioridade", d.status_demanda AS "status",
+                    p.nome_projeto AS "projeto", NVL(u.nome_usuario, '') AS "responsavel",
+                    TO_CHAR(d.data_criacao, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataCriacao",
+                    TO_CHAR(d.data_atualizacao, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataAtualizacao",
+                    TO_CHAR(d.prazo_finalizacao, 'YYYY-MM-DD') AS "prazoFinalizacao"
+             FROM DEMANDA d JOIN PROJETO p ON p.id_projeto = d.id_projeto
+             LEFT JOIN USUARIO u ON u.id_usuario = d.id_responsavel WHERE d.id_demanda = :id`,
+            { id }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
+        );
+        return res.status(200).json(resultado.rows?.[0]);
+    } catch {
+        return erroBanco(res, "Falha ao atualizar demanda no Oracle.");
+    } finally {
+        if (conexao) { try { await conexao.close(); } catch { console.error("Falha ao encerrar conexão Oracle."); } }
     }
 });
 

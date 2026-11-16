@@ -1,0 +1,40 @@
+/*
+    Autor: Miguel Victor de Moraes Horcel
+    Projeto: Sistema de Acompanhamento de Demandas
+    Arquivo: modal-demanda.css
+*/
+
+.modal-demanda {
+    width: min(760px, calc(100vw - 32px));
+    max-height: min(90vh, 900px);
+    overflow: auto;
+    padding: 24px;
+    color: var(--cor-texto);
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--arredondamento-grande);
+    box-shadow: var(--sombra-grande);
+}
+
+.modal-demanda::backdrop { background: rgb(0 0 0 / 65%); }
+.modal-cabecalho { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.modal-cabecalho h2 { margin: 0 0 6px; }
+.modal-cabecalho p { margin: 0; color: var(--cor-texto-secundario); }
+.fechar-modal { border: 0; background: transparent; color: inherit; font-size: 28px; cursor: pointer; align-self: flex-start; }
+.modal-demanda form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.campo-modal { min-width: 0; }
+.campo-largo-modal, .erro-modal[role="alert"], .acoes-modal { grid-column: 1 / -1; }
+.campo-modal label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: bold; color: var(--cor-texto-secundario); }
+.campo-modal input, .campo-modal select, .campo-modal textarea { width: 100%; padding: 11px; color: var(--cor-texto); background: var(--cor-fundo); border: 1px solid var(--cor-borda); border-radius: var(--arredondamento-medio); font: inherit; }
+.campo-modal textarea { min-height: 100px; resize: vertical; }
+.campo-modal :focus { outline: 2px solid var(--cor-azul-principal); }
+.campo-modal .invalido { border-color: var(--cor-erro); }
+.erro-modal { display: block; min-height: 16px; margin: 5px 0 0; color: var(--cor-erro); font-size: 13px; }
+.erro-modal[hidden] { display: none; }
+.erro-modal[role="alert"] { margin: 0; }
+.acoes-modal { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+.acoes-modal button { padding: 11px 16px; border: 0; border-radius: var(--arredondamento-medio); color: var(--cor-texto); font: inherit; font-weight: bold; cursor: pointer; }
+.acoes-modal .botao-secundario { background: var(--cor-borda); }
+.acoes-modal .botao { background: var(--cor-azul-principal); }
+.acoes-modal button:disabled { opacity: .65; cursor: wait; }
+@media (max-width: 600px) { .modal-demanda { padding: 18px; } .modal-demanda form { grid-template-columns: 1fr; } .campo-largo-modal, .erro-modal[role="alert"], .acoes-modal { grid-column: 1; } }

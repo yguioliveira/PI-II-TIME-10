@@ -1,5 +1,5 @@
 <!--
-    Autor: Luca Altoé
+    Autor: Miguel Victor de Moraes Horcel
     Projeto: Sistema de Acompanhamento de Demandas
     Arquivo: listagem-demandas.html
 -->
@@ -12,6 +12,7 @@
     <title>Listagem de Demandas</title>
     <link rel="stylesheet" href="../css/variaveis.css">
     <link rel="stylesheet" href="../css/listagem-demandas.css">
+    <link rel="stylesheet" href="../css/modal-demanda.css">
 </head>
     
 <body>
@@ -45,9 +46,9 @@
                     <h3>Demandas cadastradas</h3>
                 </div>
 
-                <a href="cadastro-demanda.html" class="botao">
+                <button type="button" id="abrir-cadastro-demanda" class="botao">
                     Nova Demanda
-                </a>
+                </button>
 
             </div>
 
@@ -180,7 +181,27 @@
 
     </div>
 
+    <!-- Modal compartilhado pelo cadastro e pela edição da demanda. -->
+    <dialog id="modal-demanda" class="modal-demanda" aria-labelledby="titulo-modal-demanda">
+        <div class="modal-cabecalho">
+            <div><h2 id="titulo-modal-demanda">Nova demanda</h2><p id="descricao-modal-demanda">Preencha os dados da demanda.</p></div>
+            <button type="button" id="fechar-modal-demanda" class="fechar-modal" aria-label="Fechar">×</button>
+        </div>
+        <form id="form-modal-demanda" novalidate>
+            <p id="erro-servidor-demanda" class="erro-modal" role="alert" aria-live="polite" hidden></p>
+            <div class="campo-modal campo-largo-modal"><label for="modal-titulo">Título *</label><input id="modal-titulo" name="titulo" maxlength="100" required><span class="erro-modal" data-erro="titulo"></span></div>
+            <div class="campo-modal campo-largo-modal"><label for="modal-descricao">Descrição *</label><textarea id="modal-descricao" name="descricao" maxlength="2000" required></textarea><span class="erro-modal" data-erro="descricao"></span></div>
+            <div class="campo-modal"><label for="modal-projeto">Projeto *</label><select id="modal-projeto" name="projeto" required><option value="">Carregando projetos...</option></select><span class="erro-modal" data-erro="projeto"></span></div>
+            <div class="campo-modal"><label for="modal-tipo">Tipo *</label><select id="modal-tipo" name="tipo" required><option value="">Selecione</option><option>Tarefa</option><option>Defeito</option><option>Melhoria</option><option>Documentação</option></select><span class="erro-modal" data-erro="tipo"></span></div>
+            <div class="campo-modal"><label for="modal-prioridade">Prioridade *</label><select id="modal-prioridade" name="prioridade" required><option value="">Selecione</option><option>Crítica</option><option>Alta</option><option>Média</option><option>Baixa</option></select><span class="erro-modal" data-erro="prioridade"></span></div>
+            <div class="campo-modal"><label for="modal-responsavel">Responsável</label><select id="modal-responsavel" name="responsavel"><option value="">Não atribuir</option></select><span class="erro-modal" data-erro="responsavel"></span></div>
+            <div class="campo-modal"><label for="modal-prazo">Prazo de finalização</label><input id="modal-prazo" name="prazoFinalizacao" type="date"><span class="erro-modal" data-erro="prazoFinalizacao"></span></div>
+            <div class="acoes-modal"><button type="button" id="cancelar-modal-demanda" class="botao-secundario">Cancelar</button><button type="submit" id="salvar-modal-demanda" class="botao">Cadastrar demanda</button></div>
+        </form>
+    </dialog>
+
     <script src="../js/listagem-demandas.js"></script>
+    <script src="../js/modal-demanda.js"></script>
     
 </body>
 
