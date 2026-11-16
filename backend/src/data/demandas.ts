@@ -1,3 +1,9 @@
+/*
+    Autor: Luca Meira Altoé- Listagem de demandas
+    Projeto: Sistema de Acompanhamento de Demandas
+    Arquivo: demandas.ts
+*/
+
 /* Formato das demandas retornadas pela API. Os registros ficam no Oracle. */
 export interface Demanda {
     id: number;
