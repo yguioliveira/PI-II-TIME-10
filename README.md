@@ -2,7 +2,7 @@
 
 Sistema para organizar demandas de desenvolvimento vinculadas a projetos, como tarefas, defeitos, melhorias e documentação. Desenvolvido no curso de Engenharia de Software, na disciplina de **Projeto Integrador II**.
 
-O repositório reúne uma interface em HTML, CSS e JavaScript e uma API em Node.js, Express e TypeScript. Login, projetos, responsáveis e operações de cadastro, listagem e edição de demandas consultam o Oracle. Comentários e indicadores ainda incluem integrações em memória.
+O repositório reúne uma interface em HTML, CSS e JavaScript e uma API em Node.js, Express e TypeScript. Login, usuários, projetos, dashboard, listagem, cadastro, edição e detalhes consultam o Oracle. A integração de comentários e mudança de status também usa o Oracle; veja as limitações abaixo.
 
 ## Funcionalidades
 
@@ -23,7 +23,7 @@ A interface contém telas de login, dashboard, listagem, detalhes e formulários
 | Frontend                 | HTML5, CSS3 e JavaScript                                |
 | Backend                  | Node.js, Express e TypeScript                           |
 | Compilação do backend    | TypeScript e tsc-watch                                  |
-| Armazenamento            | Oracle para login; arrays em memória nas demais rotas    |
+| Armazenamento            | Oracle                                                  |
 | Verificação de senhas    | bcryptjs, com hash na coluna senha_hash                  |
 | Configuração local       | dotenv e arquivo .env ignorado pelo Git                  |
 | Controle de versão       | Git                                                    |
@@ -41,6 +41,8 @@ PI-II-TIME-10/
 │   ├── design/
 │   │   └── design              # Padrões visuais e identidade da interface
 │   ├── login-oracle.md         # Configuração, hash, testes e integração Oracle
+│   ├── 01-criar-tabelas.sql    # Estrutura completa do banco Oracle
+│   ├── 02-inserir-dados-teste.sql # Carga fictícia para demonstração
 │   └── requisitos/
 │       └── requisitos.md       # Requisitos funcionais, não funcionais e regras de negócio
 │
@@ -55,7 +57,7 @@ PI-II-TIME-10/
 │       ├── index.ts            # Servidor Express e registro das rotas
 │       ├── database.ts         # Conexão Oracle com variáveis de ambiente
 │       ├── routes/             # Login, usuários, demandas, dashboard e detalhes
-│       └── data/               # Usuários, projetos, demandas e comentários de teste
+│       └── data/               # Tipos usados pelas rotas
 │
 └── frontend/
     ├── css/                    # Estilos, um arquivo por tela
@@ -69,8 +71,16 @@ PI-II-TIME-10/
 
 - [Node.js](https://nodejs.org/) em versão LTS
 - npm (instalado junto com o Node.js)
-- Acesso ao Oracle com as tabelas USUARIO e PERFIL criadas (rede da faculdade ou VPN, se necessário)
-- Um usuário ativo cadastrado com senha_hash em bcrypt para testar login aprovado
+- Acesso a um esquema Oracle (rede da faculdade ou VPN, se necessário)
+
+### Preparar o banco
+
+No SQL Developer, conecte-se a um **esquema de teste vazio** com permissão para criar tabelas. Execute como script (F5), na ordem:
+
+1. [Criar as tabelas](docs/01-criar-tabelas.sql): perfis, usuários, projetos, participações, demandas, comentários e histórico.
+2. [Inserir os dados fictícios](docs/02-inserir-dados-teste.sql): três perfis, quatro usuários (um inativo), dois projetos, cinco demandas, comentários e um exemplo de histórico.
+
+Execute cada script uma vez. Eles não apagam dados existentes. Se o seu esquema já estiver preparado, não rode os scripts novamente. Use a criação completa acima em vez do script isolado antigo em `docs/comentarios`; ele contém nomes de colunas diferentes da modelagem do grupo.
 
 ### Backend
 
@@ -94,7 +104,7 @@ Antes de iniciar, preencha ORACLE_USER, ORACLE_PASSWORD e ORACLE_CONNECT_STRING 
 Não sobrescreva um .env já configurado e não publique suas credenciais no GitHub.
 Cada integrante configura seu próprio arquivo. Consulte o [guia de login Oracle](docs/login-oracle.md).
 
-A pasta `lib/` é gerada pela compilação e não precisa ser versionada. Os arrays de teste são carregados na inicialização: demandas e comentários criados durante os testes são perdidos quando o servidor reinicia.
+A pasta `lib/` é gerada pela compilação e não precisa ser versionada. Os registros gravados no Oracle continuam disponíveis depois que o servidor reinicia.
 
 Para verificar o funcionamento, acesse [http://localhost:3000/usuarios](http://localhost:3000/usuarios). A API disponibiliza os caminhos listados na seção de rotas; a raiz `/` não possui uma página ou resposta de apresentação.
 
@@ -118,12 +128,13 @@ Todas as rotas abaixo usam a base `http://localhost:3000`. Para os POSTs, envie 
 | Projetos | GET | `/projetos` | Lista projetos do Oracle |
 | Detalhes e edição | GET | `/demandas/:id` | Retorna os dados de uma demanda do Oracle |
 | Edição | PUT | `/demandas/:id` | Valida prazo com BrasilAPI e atualiza a demanda no Oracle |
+| Status | PATCH | `/demandas/:id/status` | Atualiza o status no Oracle; as regras do ciclo de vida ainda estão incompletas |
 | Comentários | GET | `/demandas/:id/comentarios` | Lista os comentários vinculados à demanda |
 | Comentários | POST | `/demandas/:id/comentarios` | Valida e registra um comentário com usuário e data/hora |
 
 ### Login com Oracle
 
-O login usa exclusivamente USUARIO e PERFIL no Oracle. Os usuários dos arrays locais não são credenciais de login. Cadastre um perfil e um usuário relacionado, com ativo = 'S' e senha_hash em bcrypt. O [guia](docs/login-oracle.md) explica como gerar o hash e configurar a conexão. O projeto não inclui uma conta de teste permanente no Oracle.
+O login consulta `USUARIO` e `PERFIL` no Oracle. A carga inicial inclui `admin.demo@pi.example`, `lider.demo@pi.example` e `membro.demo@pi.example` como contas ativas, além de `inativo.demo@pi.example` para testar a recusa de acesso. Use a senha fictícia `DemoPI@2026` **somente no ambiente de teste**. O SQL contém apenas os hashes, e a senha de conexão do Oracle continua fora do Git. Para criar outras contas, consulte o [guia de login](docs/login-oracle.md).
 
 Exemplo de corpo para `POST /login`:
 
@@ -170,7 +181,7 @@ Os tipos aceitos são `Tarefa`, `Defeito`, `Melhoria` e `Documentação`; as pri
 
 As requisições podem ser executadas no Thunder Client, Postman ou Insomnia, com o backend em execução. Consultas usam GET sem Body; login, cadastro e comentários usam POST com Body em JSON.
 
-Para conferir o login, substitua os valores do exemplo por uma conta ativa do Oracle e verifique o retorno `200` sem senha. Remova o campo `senha` para obter `400`, informe uma senha incorreta para obter `401` ou teste a indisponibilidade do banco para obter `503`. A consulta `GET /usuarios` ainda retorna os usuários locais de exemplo, não os usuários do Oracle.
+Para conferir o login, substitua os valores do exemplo por uma conta ativa do Oracle e verifique o retorno `200` sem senha. Remova o campo `senha` para obter `400`, informe uma senha incorreta para obter `401` ou teste a indisponibilidade do banco para obter `503`. A consulta `GET /usuarios` retorna os usuários ativos do Oracle.
 
 Para conferir o cadastro e a edição, envie os campos ao Oracle por `POST /demandas` ou `PUT /demandas/:id`. A validação de feriados requer conexão externa com BrasilAPI. Para os comentários, utilize o ID de uma demanda existente no caminho e o ID numérico de um usuário no corpo.
 
@@ -178,15 +189,14 @@ O projeto não possui uma suíte automatizada configurada em `npm test`.
 
 ## Dados e comportamento
 
-Os arquivos de `backend/src/data/` ainda servem dados de exemplo para rotas que não fazem parte desta integração, como comentários e indicadores. Demandas, projetos, usuários e responsáveis consultados por este fluxo vêm do Oracle.
+A dashboard e os formulários usam os dados do Oracle. A modelagem define `COMENTARIO.TEXTO` e `COMENTARIO.DATA_HORA`. Se Detalhes retornar `503` nos comentários, confira se a revisão do backend usa essas colunas na leitura e na gravação; versões com `TEXTO_COMENTARIO` e `DATA_COMENTARIO` são incompatíveis com o script de criação deste guia.
 
 O perfil retornado pelo login vem da tabela PERFIL. O escopo prevê Administrador, Líder de Projeto e Membro. As rotas ainda não exigem sessão ou token e não aplicam restrições por perfil; abrir o dashboard após o login não protege as demais páginas.
 
 ## Próximas integrações
 
-- Migrar as demais rotas dos arrays para o Oracle e conectar suas telas à API.
-- Preencher o banco com registros coerentes, respeitando vínculos e regras do modelo.
 - Implementar sessão, logout e autorização por perfil no backend.
+- Completar as regras de transição e cancelamento e registrar automaticamente o histórico de alterações.
 - Validar os fluxos completos de demandas, comentários, indicadores e permissões.
 
 ## Documentação
