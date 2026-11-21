@@ -6,6 +6,7 @@
 
 import { Router, Request, Response } from "express";
 import oracledb from "oracledb";
+import { escopo } from "../rotas-acesso";
 import { conectarOracle } from "../database";
 import type { Demanda } from "../data/demandas";
 
@@ -34,6 +35,7 @@ router.get("/dashboard", async (req: Request, res: Response) => {
     }
 
     let demandas: Demanda[];
+    const acesso = escopo(res, "d.id_projeto", "d.id_responsavel");
     let conexao: oracledb.Connection | undefined;
     try {
         conexao = await conectarOracle();
@@ -47,8 +49,8 @@ router.get("/dashboard", async (req: Request, res: Response) => {
                     TO_CHAR(d.prazo_finalizacao, 'YYYY-MM-DD') AS "prazoFinalizacao"
              FROM DEMANDA d JOIN PROJETO p ON p.id_projeto = d.id_projeto
              LEFT JOIN USUARIO u ON u.id_usuario = d.id_responsavel
-             ORDER BY d.id_demanda`,
-            [],
+             WHERE ${acesso.sql} ORDER BY d.id_demanda`,
+            acesso.binds,
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
         demandas = (resultado.rows ?? []).map(demanda => ({
@@ -120,8 +122,11 @@ router.get("/dashboard", async (req: Request, res: Response) => {
             statusEmAberto.includes(demanda.status)
     );
 
-    const hoje = new Date();
-    hoje.setUTCHours(0, 0, 0, 0);
+    const dataHoje = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date());
+    const hoje = new Date(dataHoje + "T00:00:00Z");
+    const demandasAtrasadas = demandas.filter(demanda =>
+        statusEmAberto.includes(demanda.status) && Boolean(demanda.prazoFinalizacao && demanda.prazoFinalizacao < dataHoje)
+    );
 
     const limite = new Date(hoje);
     limite.setUTCDate(limite.getUTCDate() + diasPrazo);
@@ -147,7 +152,8 @@ router.get("/dashboard", async (req: Request, res: Response) => {
         quantidadePorPrioridade,
         quantidadePorTipo,
         demandasCriticasEmAberto,
-        demandasProximasDoPrazo
+        demandasProximasDoPrazo,
+        demandasAtrasadas
     });
 });
 

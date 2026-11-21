@@ -12,6 +12,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerenciador de Demandas - Dashboard</title>
     <link rel="stylesheet" href="../css/variaveis.css">
+    <link rel="stylesheet" href="../css/menu-conta.css">
+    <script src="../js/menu-conta.js" defer></script>
     <link rel="stylesheet" href="../css/dashboard.css">
 </head>
 
@@ -26,9 +28,15 @@
             <a href="dashboard.html" class="selecionado" aria-current="page">Dashboard</a>
             <a href="listagem-demandas.html">Demandas</a>
 
-            <form class="sair" action="/logout" method="post">
-                <button type="submit">Sair</button>
-            </form>
+            <div class="menu-conta">
+                <div class="menu-conta-identidade" hidden>
+                    <strong class="menu-conta-nome"></strong>
+                    <span class="menu-conta-perfil"></span>
+                </div>
+                <form class="sair" action="/logout" method="post">
+                    <button type="submit">Sair</button>
+                </form>
+            </div>
 
         </nav>
 
@@ -158,11 +166,34 @@
 
             </section>
 
+            <section class="recentes">
+
+                <h3>Demandas Atrasadas</h3>
+
+                <div class="tabela-responsiva">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Título</th>
+                                <th>Projeto</th>
+                                <th>Prioridade</th>
+                                <th>Status</th>
+                                <th>Prazo</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="demandas-atrasadas"></tbody>
+                    </table>
+                </div>
+
+            </section>
+
         </main>
 
     </div>
 
-    <script src="../js/dashboard.js"></script>
+    <script src="../js/dashboard.js" defer></script>
 
 </body>
 

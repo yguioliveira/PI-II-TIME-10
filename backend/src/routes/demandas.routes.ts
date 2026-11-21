@@ -8,6 +8,7 @@
 /* Rotas de consulta e cadastro de demandas e projetos */
 import { Router, Request, Response } from "express";
 import oracledb from "oracledb";
+import { escopo } from "../rotas-acesso";
 import { conectarOracle } from "../database";
 import type { Demanda } from "../data/demandas";
 
@@ -45,13 +46,14 @@ function dataValida(data: string): boolean {
 }
 
 router.get("/projetos", async (_req: Request, res: Response) => {
+    const acesso = escopo(res, "p.id_projeto");
     let conexao: oracledb.Connection | undefined;
     try {
         conexao = await conectarOracle();
         const resultado = await conexao.execute<{ id: number; nome: string }>(
             `SELECT id_projeto AS "id", nome_projeto AS "nome"
-             FROM PROJETO ORDER BY nome_projeto`,
-            [],
+             FROM PROJETO p WHERE ${acesso.sql} ORDER BY nome_projeto`,
+            acesso.binds,
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
         return res.status(200).json(resultado.rows ?? []);
@@ -119,8 +121,9 @@ router.get("/demandas", async (req: Request, res: Response) => {
         return res.status(400).json({ erro: "Direção inválida. Use asc ou desc." });
     }
 
-    const condicoes: string[] = [];
-    const binds: Record<string, string> = {};
+    const acesso = escopo(res, "d.id_projeto", "d.id_responsavel");
+    const condicoes = [acesso.sql];
+    const binds: Record<string, string | number> = { ...acesso.binds };
     if (status) { condicoes.push("LOWER(d.status_demanda) = LOWER(:status)"); binds.status = status; }
     if (prioridade) { condicoes.push("LOWER(d.prioridade_demanda) = LOWER(:prioridade)"); binds.prioridade = prioridade; }
     if (tipo) { condicoes.push("LOWER(d.tipo_demanda) = LOWER(:tipo)"); binds.tipo = tipo; }
@@ -167,6 +170,7 @@ router.get("/demandas", async (req: Request, res: Response) => {
 
 // Retorna um registro para preencher o formulário de edição.
 router.get("/demandas/:id", async (req: Request, res: Response) => {
+    const acesso = escopo(res, "d.id_projeto", "d.id_responsavel");
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ erro: "O id da demanda deve ser um número inteiro positivo." });
     let conexao: oracledb.Connection | undefined;
@@ -182,10 +186,12 @@ router.get("/demandas/:id", async (req: Request, res: Response) => {
                     TO_CHAR(d.prazo_finalizacao, 'YYYY-MM-DD') AS "prazoFinalizacao"
              FROM DEMANDA d JOIN PROJETO p ON p.id_projeto = d.id_projeto
              LEFT JOIN USUARIO u ON u.id_usuario = d.id_responsavel
-             WHERE d.id_demanda = :id`,
-            { id }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
+             WHERE d.id_demanda = :id AND ${acesso.sql}`,
+            { id, ...acesso.binds }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
         );
-        if (!resultado.rows?.[0]) return res.status(404).json({ erro: "Demanda não encontrada." });
+        if (!resultado.rows?.[0]) return res.locals.usuario.perfil === "Administrador"
+            ? res.status(404).json({ erro: "Demanda não encontrada." })
+            : res.status(403).json({ erro: "Você não tem permissão." });
         return res.status(200).json({ ...resultado.rows[0], descricao: resultado.rows[0].descricao ?? "", responsavel: resultado.rows[0].responsavel ?? "", prazoFinalizacao: resultado.rows[0].prazoFinalizacao ?? "" });
     } catch {
         return erroBanco(res, "Falha ao consultar demanda no Oracle.");
@@ -195,6 +201,8 @@ router.get("/demandas/:id", async (req: Request, res: Response) => {
 });
 
 router.post("/demandas", async (req: Request, res: Response) => {
+    if (res.locals.usuario.perfil.startsWith("Membro")) return res.status(403).json({ erro: "Ação restrita a gestores." });
+    const projetoAcesso = escopo(res, "p.id_projeto");
     const corpo: unknown = req.body;
     if (typeof corpo !== "object" || corpo === null || Array.isArray(corpo)) {
         return res.status(400).json({ erro: "O corpo da requisição deve ser um objeto JSON." });
@@ -226,11 +234,13 @@ router.post("/demandas", async (req: Request, res: Response) => {
     try {
         conexao = await conectarOracle();
         const projetoResult = await conexao.execute<{ id: number }>(
-            `SELECT id_projeto AS "id" FROM PROJETO WHERE LOWER(nome_projeto) = LOWER(:nome)`,
-            { nome: projeto }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
+            `SELECT id_projeto AS "id" FROM PROJETO p WHERE LOWER(nome_projeto) = LOWER(:nome) AND ${projetoAcesso.sql}`,
+            { nome: projeto, ...projetoAcesso.binds }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
         );
         const projetoId = projetoResult.rows?.[0]?.id;
-        if (projetoId === undefined) return res.status(400).json({ erro: "O projeto informado não existe." });
+        if (projetoId === undefined) return res.locals.usuario.perfil === "Administrador"
+            ? res.status(400).json({ erro: "O projeto informado não existe." })
+            : res.status(403).json({ erro: "Você não tem permissão." });
 
         let responsavelId: number | null = null;
         if (responsavel) {
@@ -285,6 +295,8 @@ router.post("/demandas", async (req: Request, res: Response) => {
 
 // Atualiza os campos editáveis da demanda e registra a nova data de atualização.
 router.put("/demandas/:id", async (req: Request, res: Response) => {
+    if (res.locals.usuario.perfil.startsWith("Membro")) return res.status(403).json({ erro: "Ação restrita a gestores." });
+    const projetoAcesso = escopo(res, "p.id_projeto");
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ erro: "O id da demanda deve ser um número inteiro positivo." });
     const corpo: unknown = req.body;
@@ -311,11 +323,19 @@ router.put("/demandas/:id", async (req: Request, res: Response) => {
     let conexao: oracledb.Connection | undefined;
     try {
         conexao = await conectarOracle();
-        const existente = await conexao.execute(`SELECT id_demanda FROM DEMANDA WHERE id_demanda = :id`, { id });
-        if (!existente.rows?.length) return res.status(404).json({ erro: "Demanda não encontrada." });
-        const projetoResult = await conexao.execute<{ id: number }>(`SELECT id_projeto AS "id" FROM PROJETO WHERE LOWER(nome_projeto) = LOWER(:nome)`, { nome: projeto }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 });
+        const acesso = escopo(res, "d.id_projeto");
+        const existente = await conexao.execute(
+            `SELECT id_demanda FROM DEMANDA d WHERE id_demanda = :id AND ${acesso.sql} FOR UPDATE`,
+            { id, ...acesso.binds }
+        );
+        if (!existente.rows?.length) return res.locals.usuario.perfil === "Administrador"
+            ? res.status(404).json({ erro: "Demanda não encontrada." })
+            : res.status(403).json({ erro: "Você não tem permissão." });
+        const projetoResult = await conexao.execute<{ id: number }>(`SELECT id_projeto AS "id" FROM PROJETO p WHERE LOWER(nome_projeto) = LOWER(:nome) AND ${projetoAcesso.sql}`, { nome: projeto, ...projetoAcesso.binds }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 });
         const projetoId = projetoResult.rows?.[0]?.id;
-        if (projetoId === undefined) return res.status(400).json({ erro: "O projeto informado não existe." });
+        if (projetoId === undefined) return res.locals.usuario.perfil === "Administrador"
+            ? res.status(400).json({ erro: "O projeto informado não existe." })
+            : res.status(403).json({ erro: "Você não tem permissão." });
         let responsavelId: number | null = null;
         if (responsavel) {
             const usuarioResult = await conexao.execute<{ id: number }>(`SELECT id_usuario AS "id" FROM USUARIO WHERE LOWER(nome_usuario) = LOWER(:nome) AND ativo = 'S'`, { nome: responsavel }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 });

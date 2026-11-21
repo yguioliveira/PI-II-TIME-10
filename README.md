@@ -78,7 +78,7 @@ PI-II-TIME-10/
 No SQL Developer, conecte-se a um **esquema de teste vazio** com permissão para criar tabelas. Execute como script (F5), na ordem:
 
 1. [Criar as tabelas](docs/oracle/01-criar-tabelas.sql): perfis, usuários, projetos, participações, demandas, comentários e histórico.
-2. [Inserir os dados fictícios](docs/oracle/02-inserir-dados-teste.sql): três perfis, quatro usuários (um inativo), dois projetos, cinco demandas, comentários e um exemplo de histórico.
+2. [Inserir os dados fictícios](docs/oracle/02-inserir-dados-teste.sql): três perfis, seis usuários (um inativo) e dois projetos. Cada líder e cada membro tem vínculo com somente um projeto. Cadastre as demandas pelo site durante a demonstração.
 
 Execute cada script uma vez. Eles não apagam dados existentes. Se o seu esquema já estiver preparado, não rode os scripts novamente.
 
@@ -195,7 +195,7 @@ O perfil retornado pelo login vem da tabela PERFIL. As páginas internas e as ro
 
 ## Próximas integrações
 
-- Aplicar as permissões de Administrador, Líder de Projeto e Membro e o acesso por vínculo ao projeto.
+- Validar as permissões de Administrador, Líder de Projeto e Membro com usuários vinculados a projetos diferentes.
 - Completar as regras de transição e cancelamento e registrar automaticamente o histórico de alterações.
 - Validar os fluxos completos de demandas, comentários, indicadores e permissões.
 

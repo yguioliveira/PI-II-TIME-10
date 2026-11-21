@@ -67,7 +67,7 @@ function renderizarDemandas(demandas) {
         adicionarCelula(linha, demanda.responsavel);
         adicionarCelula(linha, demanda.status);
         adicionarCelula(linha, formatarData(demanda.dataCriacao));
-        adicionarCelula(linha, formatarData(demanda.prazoFinalizacao));
+        adicionarCelula(linha, formatarData(demanda.prazoFinalizacao) + avisoDeAtraso(demanda));
 
         const acoes = document.createElement("td");
         acoes.append(criarLink("Detalhes", "detalhes-demanda.html", demanda.id));
@@ -99,6 +99,7 @@ async function carregarDemandas() {
             fetch("/demandas")
         ]);
         const [dados, todasDemandas] = await Promise.all([resposta.json(), respostaResumo.json()]);
+        if (redirecionarSeProibido(resposta)) return;
         if (!resposta.ok) throw new Error(dados.erro || "Não foi possível carregar as demandas.");
         if (!respostaResumo.ok) throw new Error(todasDemandas.erro || "Não foi possível carregar o resumo.");
         renderizarDemandas(dados);

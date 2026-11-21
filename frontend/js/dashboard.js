@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', function () {
             adicionarCelula(linha, demanda.projeto || 'Não informado');
             adicionarCelula(linha, demanda.prioridade || 'Não informada');
             adicionarCelula(linha, demanda.status || 'Não informado');
-            adicionarCelula(linha, formatarPrazo(demanda.prazoFinalizacao));
+            adicionarCelula(linha, formatarPrazo(demanda.prazoFinalizacao) + avisoDeAtraso(demanda));
 
             tabela.appendChild(linha);
         });
@@ -160,6 +160,8 @@ document.addEventListener('DOMContentLoaded', function () {
             dados.demandasCriticasEmAberto,
             'Nenhuma demanda crítica em aberto.'
         );
+        preencherTabela(document.getElementById("demandas-atrasadas"), dados.demandasAtrasadas,
+            "Nenhuma demanda atrasada.");
         preencherTabela(
             tabelaProximasDoPrazo,
             dados.demandasProximasDoPrazo,
