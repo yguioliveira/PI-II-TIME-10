@@ -11,6 +11,8 @@
     <meta charset="UTF-8">
     <title>Listagem de Demandas</title>
     <link rel="stylesheet" href="../css/variaveis.css">
+    <link rel="stylesheet" href="../css/menu-conta.css">
+    <script src="../js/menu-conta.js" defer></script>
     <link rel="stylesheet" href="../css/listagem-demandas.css">
     <link rel="stylesheet" href="../css/modal-demanda.css">
 </head>
@@ -27,9 +29,15 @@
 
           <a href="listagem-demandas.html" class="selecionado">Demandas</a>
 
-          <form class="sair" action="/logout" method="post">
-              <button type="submit">Sair</button>
-          </form>
+          <div class="menu-conta">
+              <div class="menu-conta-identidade" hidden>
+                  <strong class="menu-conta-nome"></strong>
+                  <span class="menu-conta-perfil"></span>
+              </div>
+              <form class="sair" action="/logout" method="post">
+                  <button type="submit">Sair</button>
+              </form>
+          </div>
 
         </div>
 
@@ -223,8 +231,8 @@
         </form>
     </dialog>
 
-    <script src="../js/listagem-demandas.js"></script>
-    <script src="../js/modal-demanda.js"></script>
+    <script src="../js/listagem-demandas.js" defer></script>
+    <script src="../js/modal-demanda.js" defer></script>
     
 </body>
 

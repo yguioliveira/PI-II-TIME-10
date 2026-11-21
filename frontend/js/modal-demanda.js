@@ -20,6 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function respostaJson(resposta) {
+        if (redirecionarSeProibido(resposta)) throw new Error("Você não tem permissão.");
         const dados = await resposta.json().catch(() => ({}));
         if (!resposta.ok) throw new Error(dados.erro || `Falha na requisição (${resposta.status}).`);
         return dados;

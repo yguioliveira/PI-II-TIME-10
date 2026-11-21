@@ -6,6 +6,7 @@
 
     import { Router, Request, Response } from "express";
     import oracledb from "oracledb";
+    import { escopo } from "../rotas-acesso";
     import { conectarOracle } from "../database";
     import type { Comentario } from "../data/comentarios";
 
@@ -30,10 +31,13 @@
         try { await conexao.close(); } catch { console.error("Falha ao encerrar conexão Oracle."); }
     }
 
-    async function buscarStatusDemanda(conexao: oracledb.Connection, id: number): Promise<string | null> {
+    async function buscarStatusDemanda(conexao: oracledb.Connection, id: number, res: Response, alterar = false): Promise<string | null> {
+        const acesso = escopo(res, "d.id_projeto", "d.id_responsavel");
+        const responsavel = alterar && res.locals.usuario.perfil.startsWith("Membro");
         const resultado = await conexao.execute<{ status: string }>(
-            `SELECT status_demanda AS "status" FROM DEMANDA WHERE id_demanda = :id`,
-            { id },
+            `SELECT status_demanda AS "status" FROM DEMANDA d WHERE id_demanda = :id AND ${acesso.sql}
+             ${responsavel ? "AND d.id_responsavel = :acessoId" : ""} ${alterar ? "FOR UPDATE" : ""}`,
+            { id, ...acesso.binds },
             { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
         );
         return resultado.rows?.[0]?.status ?? null;
@@ -48,8 +52,10 @@
         let conexao: oracledb.Connection | undefined;
         try {
             conexao = await conectarOracle();
-            if (await buscarStatusDemanda(conexao, id) === null) {
-                return res.status(404).json({ erro: "Demanda não encontrada." });
+            if (await buscarStatusDemanda(conexao, id, res) === null) {
+                return res.locals.usuario.perfil === "Administrador"
+                    ? res.status(404).json({ erro: "Demanda não encontrada." })
+                    : res.status(403).json({ erro: "Você não tem permissão." });
             }
             const resultado = await conexao.execute<Comentario>(
                 `${SQL_COMENTARIO}
@@ -77,7 +83,8 @@
         if (typeof corpo !== "object" || corpo === null || Array.isArray(corpo)) {
             return res.status(400).json({ erro: "O corpo da requisição deve ser um objeto JSON." });
         }
-        const { texto, usuarioId } = corpo as Record<string, unknown>;
+        const { texto } = corpo as Record<string, unknown>;
+        const usuarioId = res.locals.usuario.id;
 
         if (typeof texto !== "string" || !texto.trim()) {
             return res.status(400).json({ erro: "O texto do comentário é obrigatório e não pode ficar vazio." });
@@ -92,8 +99,10 @@
         let conexao: oracledb.Connection | undefined;
         try {
             conexao = await conectarOracle();
-            if (await buscarStatusDemanda(conexao, id) === null) {
-                return res.status(404).json({ erro: "Demanda não encontrada." });
+            if (await buscarStatusDemanda(conexao, id, res) === null) {
+                return res.locals.usuario.perfil === "Administrador"
+                    ? res.status(404).json({ erro: "Demanda não encontrada." })
+                    : res.status(403).json({ erro: "Você não tem permissão." });
             }
 
             const usuario = await conexao.execute(
@@ -151,15 +160,21 @@
         let conexao: oracledb.Connection | undefined;
         try {
             conexao = await conectarOracle();
-            const statusAtual = await buscarStatusDemanda(conexao, id);
+            const statusAtual = await buscarStatusDemanda(conexao, id, res, true);
             if (statusAtual === null) {
-                return res.status(404).json({ erro: "Demanda não encontrada." });
+                return res.locals.usuario.perfil === "Administrador"
+                    ? res.status(404).json({ erro: "Demanda não encontrada." })
+                    : res.status(403).json({ erro: "Você não tem permissão." });
             }
             if (statusAtual === status) {
                 return res.status(400).json({ erro: `A demanda já está com o status "${status}".` });
             }
-            if (statusAtual === "Em andamento" && status === "Concluída") {
-                return res.status(400).json({ erro: "Uma demanda em andamento deve passar por revisão antes de ser concluída." });
+            const membro = res.locals.usuario.perfil.startsWith("Membro");
+            const permitidos: Record<string, string[]> = membro
+                ? { Aberta: ["Em andamento"], "Em andamento": ["Em revisão"] }
+                : { Aberta: ["Em andamento", "Cancelada"], "Em andamento": ["Em revisão", "Cancelada"], "Em revisão": ["Em andamento", "Concluída", "Cancelada"] };
+            if (!permitidos[statusAtual]?.includes(status)) {
+                return res.status(membro ? 403 : 400).json({ erro: "Transição de status não permitida para este perfil." });
             }
 
             await conexao.execute(

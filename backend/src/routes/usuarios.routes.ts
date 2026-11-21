@@ -11,6 +11,9 @@ import { conectarOracle } from "../database";
 const router = Router();
 
 router.get("/usuarios", async (_req: Request, res: Response) => {
+    if (res.locals.usuario.perfil !== "Administrador") {
+        return res.status(403).json({ erro: "A lista de usuários é restrita a administradores." });
+    }
     let conexao: oracledb.Connection | undefined;
     try {
         conexao = await conectarOracle();

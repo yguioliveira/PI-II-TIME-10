@@ -1,6 +1,7 @@
 import express from "express";
 import path from "node:path";
 import loginRoutes from "./routes/login.routes";
+import sessaoRoutes, { carregarUsuario } from "./routes/sessao.routes";
 import usuariosRoutes from "./routes/usuarios.routes";
 import demandasRoutes from "./routes/demandas.routes";
 import dashboardRoutes from "./routes/dashboard.routes";
@@ -28,6 +29,8 @@ app.use((req, res, next) => {
 });
 
 app.use(express.static(path.resolve(__dirname, "../../frontend")));
+app.use(carregarUsuario);
+app.use(sessaoRoutes);
 app.use(usuariosRoutes);
 app.use(demandasRoutes);
 app.use(dashboardRoutes);

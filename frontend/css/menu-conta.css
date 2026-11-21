@@ -1,0 +1,25 @@
+/* Autor: Guilherme Lima de Oliveira. Identidade da conta no menu lateral. */
+.menu-conta {
+    margin-top: auto;
+}
+
+.aviso-permissao {
+    padding: 12px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--arredondamento-medio);
+    background-color: var(--cor-superficie);
+    color: var(--cor-erro);
+}
+
+.menu-conta-identidade {
+    border-top: 1px solid var(--cor-borda);
+    padding: 12px 10px;
+    overflow-wrap: anywhere;
+}
+
+.menu-conta-perfil {
+    display: block;
+    margin-top: 4px;
+    color: var(--cor-texto-secundario);
+    font-size: 13px;
+}

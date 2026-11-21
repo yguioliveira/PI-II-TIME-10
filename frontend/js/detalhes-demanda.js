@@ -47,6 +47,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let demandaAtual = null;
 
     async function respostaJson(resposta) {
+        if (redirecionarSeProibido(resposta)) throw new Error("Você não tem permissão.");
         const dados = await resposta.json().catch(() => ({}));
         if (!resposta.ok) throw new Error(dados.erro || `Falha na requisição (${resposta.status}).`);
         return dados;
@@ -96,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function () {
         elementos.status.textContent = demanda.status;
         elementos.status.className = classeEtiqueta(demanda.status);
         elementos.responsavel.textContent = demanda.responsavel || 'Não atribuído';
-        elementos.prazo.textContent = formatarData(demanda.prazoFinalizacao, false);
+        elementos.prazo.textContent = formatarData(demanda.prazoFinalizacao, false) + avisoDeAtraso(demanda);
         elementos.criacao.textContent = formatarData(demanda.dataCriacao, true);
         elementos.atualizacao.textContent = formatarData(demanda.dataAtualizacao, true);
 
@@ -149,11 +150,13 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     async function carregarAutores() {
-        const usuarios = await fetch('/usuarios').then(respostaJson);
+        const pessoa = await fetch('/sessao').then(respostaJson);
+        const usuarios = [pessoa];
         campoAutor.replaceChildren(new Option('Selecione o autor', ''));
         usuarios.forEach(function (usuario) {
-            campoAutor.add(new Option(usuario.nome, usuario.id));
+            campoAutor.add(new Option(usuario.nome, usuario.id, true, true));
         });
+        campoAutor.disabled = true;
     }
 
     async function abrirDetalhes(id) {
@@ -253,7 +256,7 @@ document.addEventListener('DOMContentLoaded', function () {
             await fetch(`/demandas/${encodeURIComponent(demandaAtual.id)}/comentarios`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ texto: campoComentario.value.trim(), usuarioId: Number(campoAutor.value) })
+                body: JSON.stringify({ texto: campoComentario.value.trim() })
             }).then(respostaJson);
 
             campoComentario.value = '';
