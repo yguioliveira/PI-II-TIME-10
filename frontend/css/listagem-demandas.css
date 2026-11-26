@@ -207,7 +207,8 @@ form {
 }
 
 .campo {
-    width: 23%;
+    flex: 1 1 180px;
+    min-width: 160px;
 }
 
 .campo label {
@@ -246,6 +247,7 @@ form {
 
 table {
     width: 100%;
+    min-width: 1050px;
     margin-top: 20px;
 
     border-collapse: collapse;
@@ -268,6 +270,11 @@ td {
     border-right: 1px solid var(--cor-borda);
 
     color: var(--cor-texto-suave);
+}
+
+td:nth-child(8),
+td:nth-child(9) {
+    white-space: nowrap;
 }
 
 
@@ -308,4 +315,48 @@ td {
 
 .cancelar:hover {
     background-color: var(--cor-vermelho-escuro);
+}
+
+@media (max-width: 900px) {
+    .pagina {
+        flex-direction: column;
+    }
+
+    .menu {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .menu .sair {
+        margin-top: 12px;
+    }
+
+    main {
+        padding: 24px;
+    }
+
+    .card {
+        width: calc(50% - 7px);
+    }
+}
+
+@media (max-width: 560px) {
+    main {
+        padding: 16px;
+    }
+
+    .cabecalho {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .campo,
+    .card {
+        width: 100%;
+    }
+
+    .bloco {
+        padding: 14px;
+    }
 }
