@@ -130,7 +130,10 @@ router.get("/demandas", async (req: Request, res: Response) => {
     if (responsavel) { condicoes.push("LOWER(NVL(u.nome_usuario, '')) = LOWER(:responsavel)"); binds.responsavel = responsavel; }
     if (projeto) { condicoes.push("LOWER(p.nome_projeto) = LOWER(:projeto)"); binds.projeto = projeto; }
     if (busca) {
-        condicoes.push("(INSTR(LOWER(d.titulo_demanda), LOWER(:busca)) > 0 OR INSTR(LOWER(NVL(d.descricao_demanda, '')), LOWER(:busca)) > 0)");
+        condicoes.push(
+            "(INSTR(d.titulo_demanda COLLATE BINARY_AI, :busca) > 0 OR " +
+            "INSTR(d.descricao_demanda COLLATE BINARY_AI, :busca) > 0)"
+        );
         binds.busca = busca;
     }
 
@@ -259,12 +262,12 @@ router.post("/demandas", async (req: Request, res: Response) => {
                  status_demanda, id_projeto, id_responsavel, data_criacao, data_atualizacao, prazo_finalizacao)
              VALUES
                 (:titulo, :descricao, :tipo, :prioridade,
-                 'Aberta', :projetoId, :responsavelId, :agora, :agora, :prazo)
+                 'Aberta', :projetoId, :responsavelId, :agora, :agora, TO_DATE(:prazo, 'YYYY-MM-DD'))
              RETURNING id_demanda INTO :id`,
             {
                 titulo, descricao, tipo, prioridade, projetoId, responsavelId,
                 agora,
-                prazo: prazoFinalizacao ? new Date(`${prazoFinalizacao}T00:00:00Z`) : null,
+                prazo: prazoFinalizacao || null,
                 id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
             },
             { autoCommit: true }
@@ -346,10 +349,10 @@ router.put("/demandas/:id", async (req: Request, res: Response) => {
             `UPDATE DEMANDA SET titulo_demanda = :titulo, descricao_demanda = :descricao,
                  tipo_demanda = :tipo, prioridade_demanda = :prioridade,
                  id_projeto = :projetoId, id_responsavel = :responsavelId,
-                 prazo_finalizacao = :prazo, data_atualizacao = :atualizadaEm
+                 prazo_finalizacao = TO_DATE(:prazo, 'YYYY-MM-DD'), data_atualizacao = :atualizadaEm
              WHERE id_demanda = :id`,
             { id, titulo, descricao, tipo, prioridade, projetoId, responsavelId,
-                prazo: prazoFinalizacao ? new Date(`${prazoFinalizacao}T00:00:00Z`) : null, atualizadaEm: new Date() },
+                prazo: prazoFinalizacao || null, atualizadaEm: new Date() },
             { autoCommit: true }
         );
         const resultado = await conexao.execute<Demanda>(

@@ -19,6 +19,7 @@ router.get("/dashboard", async (req: Request, res: Response) => {
         ? 7
         : Number(parametro);
 
+    // O padrão é 7 dias. A API aceita de 1 a 30 dias inteiros.
     if (
         parametro !== undefined &&
         (
@@ -34,6 +35,9 @@ router.get("/dashboard", async (req: Request, res: Response) => {
         });
     }
 
+    // Usa o filtro da listagem antes de contar. Administrador vê tudo.
+    // Líder e membro veem demandas de projetos com vínculo ativo.
+    // Membro também vê demandas atribuídas a ele. Demais perfis ficam sem demandas.
     let demandas: Demanda[];
     const acesso = escopo(res, "d.id_projeto", "d.id_responsavel");
     let conexao: oracledb.Connection | undefined;
@@ -88,6 +92,7 @@ router.get("/dashboard", async (req: Request, res: Response) => {
         "Documentação"
     ];
 
+    // Conta as demandas visíveis por status, prioridade e tipo, incluindo categorias zeradas.
     const quantidadePorStatus: Record<string, number> = {};
     const quantidadePorPrioridade: Record<string, number> = {};
     const quantidadePorTipo: Record<string, number> = {};
@@ -116,14 +121,17 @@ router.get("/dashboard", async (req: Request, res: Response) => {
         "Em revisão"
     ];
 
+    // Lista demandas de prioridade Crítica com um dos status acima, com ou sem prazo.
     const demandasCriticasEmAberto = demandas.filter(
         (demanda) =>
             demanda.prioridade === "Crítica" &&
             statusEmAberto.includes(demanda.status)
     );
 
+    // Hoje segue o calendário de São Paulo. A janela usa datas à meia-noite UTC.
     const dataHoje = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date());
     const hoje = new Date(dataHoje + "T00:00:00Z");
+    // Mostra demandas em aberto com prazo anterior a hoje.
     const demandasAtrasadas = demandas.filter(demanda =>
         statusEmAberto.includes(demanda.status) && Boolean(demanda.prazoFinalizacao && demanda.prazoFinalizacao < dataHoje)
     );
@@ -131,6 +139,7 @@ router.get("/dashboard", async (req: Request, res: Response) => {
     const limite = new Date(hoje);
     limite.setUTCDate(limite.getUTCDate() + diasPrazo);
 
+    // Inclui demandas em aberto com prazo de hoje até hoje + diasPrazo, inclusive.
     const demandasProximasDoPrazo = demandas.filter((demanda) => {
         if (
             !statusEmAberto.includes(demanda.status) ||
