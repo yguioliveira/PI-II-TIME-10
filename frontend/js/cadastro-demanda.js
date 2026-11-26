@@ -1,3 +1,9 @@
+/*
+    Autor: Miguel Victor de Moraes Horcel
+    Projeto: Sistema de Acompanhamento de Demandas
+    Arquivo: cadastro-demanda.js
+*/
+
 const formulario = document.getElementById("form-demanda");
 const erroTitulo = document.getElementById("erro-titulo");
 const erroDescricao = document.getElementById("erro-descricao");

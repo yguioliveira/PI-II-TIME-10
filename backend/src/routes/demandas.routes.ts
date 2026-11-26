@@ -1,6 +1,5 @@
 /*
-    Autor: Miguel Victor de Moraes Horcel
-    Colaboração existente: Luca Meira Altoé (listagem de demandas)
+    Autores: Miguel Victor de Moraes Horcel e Luca Altoé
     Projeto: Sistema de Acompanhamento de Demandas
     Arquivo: demandas.routes.ts
 */
@@ -109,7 +108,7 @@ router.get("/demandas", async (req: Request, res: Response) => {
     const ordenarPor = valorUnico(req.query.ordenarPor);
     const direcaoValor = normalizar(valorUnico(req.query.direcao));
     const colunasOrdenaveis: Record<string, string> = {
-        prioridade: "d.prioridade_demanda",
+        prioridade: "CASE d.prioridade_demanda WHEN 'Crítica' THEN 1 WHEN 'Alta' THEN 2 WHEN 'Média' THEN 3 WHEN 'Baixa' THEN 4 END",
         dataCriacao: "d.data_criacao",
         prazoFinalizacao: "d.prazo_finalizacao",
         status: "d.status_demanda"

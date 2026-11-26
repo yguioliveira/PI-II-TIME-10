@@ -1,5 +1,5 @@
 /*
-    Autor: Miguel Victor de Moraes Horcel
+    Autor: Luca Altoé
     Projeto: Sistema de Acompanhamento de Demandas
     Arquivo: listagem-demandas.js
 */
@@ -90,11 +90,15 @@ async function carregarDemandas() {
     const controlador = new AbortController();
     consultaAtual = controlador;
 
+    // A busca e os filtros só entram na URL quando foram preenchidos; a API
+    // usa esses nomes para consultar o Oracle e retornar as demandas correspondentes.
     const parametros = new URLSearchParams();
     if (campoBusca.value.trim()) parametros.set("busca", campoBusca.value.trim());
     if (campoStatus.value !== "Todos") parametros.set("status", campoStatus.value);
     if (campoPrioridade.value !== "Todas") parametros.set("prioridade", campoPrioridade.value);
     if (campoTipo.value !== "Todos") parametros.set("tipo", campoTipo.value);
+    // A ordenação envia o campo e a direção escolhidos para o servidor,
+    // que ordena os resultados no banco antes de responder.
     if (campoOrdenarPor.value) {
         parametros.set("ordenarPor", campoOrdenarPor.value);
         parametros.set("direcao", campoDirecaoOrdenacao.value);
