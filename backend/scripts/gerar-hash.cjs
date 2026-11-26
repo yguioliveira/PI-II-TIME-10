@@ -1,3 +1,4 @@
+// Autor: Guilherme Lima de Oliveira.
 // Recebe a senha pela entrada padrão, evitando colocá-la em argumentos do comando.
 const { hash } = require("bcryptjs");
 let entrada = "";

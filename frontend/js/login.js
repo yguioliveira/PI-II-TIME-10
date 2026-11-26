@@ -114,6 +114,7 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('requisitos-senha').style.display = 'flex';
     });
 
+    // Valida os campos antes de enviar as credenciais à rota de autenticação.
     form.addEventListener('submit', async function (evento) {
         evento.preventDefault();
 

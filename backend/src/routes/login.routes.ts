@@ -36,6 +36,7 @@ router.post("/login", async (req, res) => {
     );
     const usuario = resultado.rows?.[0];
 
+    // A mesma resposta cobre usuário ausente e senha incorreta.
     if (!usuario || !(await compare(senha, usuario.SENHA_HASH))) {
         return res.status(401).json({
             erro: "E-mail ou senha inválidos."

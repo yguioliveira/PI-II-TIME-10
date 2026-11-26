@@ -108,6 +108,7 @@ body {
     border: 1px solid var(--cor-azul-claro);
 }
 
+/* Mensagens específicas de cada campo e mensagens gerais de falha no login. */
 .erro {
     color: var(--cor-erro);
     font-size: 13px;
