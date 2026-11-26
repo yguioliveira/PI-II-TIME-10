@@ -1,3 +1,4 @@
+// Autores: Guilherme Lima de Oliveira, Israel Vitor da Cunha, Luca Meira Altoé, Miguel Victor de Moraes Horcel e Pedro Henrique de Oliveira Frigeri.
 import "dotenv/config";
 import oracledb from "oracledb";
 
