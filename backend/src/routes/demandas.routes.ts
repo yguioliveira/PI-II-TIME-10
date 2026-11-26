@@ -85,6 +85,7 @@ router.get("/responsaveis", async (_req: Request, res: Response) => {
 });
 
 router.get("/demandas", async (req: Request, res: Response) => {
+    // Lê os critérios enviados pela tela; cada filtro pode ser combinado com os demais.
     const status = valorUnico(req.query.status);
     const prioridade = valorUnico(req.query.prioridade);
     const tipo = valorUnico(req.query.tipo);
@@ -107,6 +108,7 @@ router.get("/demandas", async (req: Request, res: Response) => {
 
     const ordenarPor = valorUnico(req.query.ordenarPor);
     const direcaoValor = normalizar(valorUnico(req.query.direcao));
+    // A lista permitida limita os campos da ordenação e evita inserir SQL vindo da requisição.
     const colunasOrdenaveis: Record<string, string> = {
         prioridade: "CASE d.prioridade_demanda WHEN 'Crítica' THEN 1 WHEN 'Alta' THEN 2 WHEN 'Média' THEN 3 WHEN 'Baixa' THEN 4 END",
         dataCriacao: "d.data_criacao",
@@ -120,6 +122,7 @@ router.get("/demandas", async (req: Request, res: Response) => {
         return res.status(400).json({ erro: "Direção inválida. Use asc ou desc." });
     }
 
+    // Restringe o resultado aos projetos vinculados à sessão (ou às demandas atribuídas ao membro).
     const acesso = escopo(res, "d.id_projeto", "d.id_responsavel");
     const condicoes = [acesso.sql];
     const binds: Record<string, string | number> = { ...acesso.binds };
@@ -129,6 +132,7 @@ router.get("/demandas", async (req: Request, res: Response) => {
     if (responsavel) { condicoes.push("LOWER(NVL(u.nome_usuario, '')) = LOWER(:responsavel)"); binds.responsavel = responsavel; }
     if (projeto) { condicoes.push("LOWER(p.nome_projeto) = LOWER(:projeto)"); binds.projeto = projeto; }
     if (busca) {
+        // A busca ignora diferenças entre maiúsculas/minúsculas e acentos, tanto no título quanto na descrição.
         condicoes.push(
             "(INSTR(d.titulo_demanda COLLATE BINARY_AI, :busca) > 0 OR " +
             "INSTR(d.descricao_demanda COLLATE BINARY_AI, :busca) > 0)"

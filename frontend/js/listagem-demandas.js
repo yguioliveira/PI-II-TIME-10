@@ -19,6 +19,7 @@ let consultaAtual;
 formularioFiltros.addEventListener("submit", (event) => event.preventDefault());
 
 function atualizarResumo(demandas) {
+    // O resumo recebe a lista completa, sem os filtros aplicados à tabela.
     document.querySelector("#total-demandas").textContent = demandas.length;
     document.querySelector("#total-abertas").textContent = demandas.filter((item) => item.status === "Aberta").length;
     document.querySelector("#total-andamento").textContent = demandas.filter((item) => item.status === "Em andamento").length;
@@ -32,6 +33,7 @@ function adicionarCelula(linha, texto) {
 }
 
 function formatarData(valor) {
+    // Converte datas ISO do banco para o formato dia/mês/ano da interface.
     if (!valor) return "—";
     const partes = String(valor).split("T")[0].split("-");
     if (partes.length !== 3) return valor;
@@ -57,6 +59,7 @@ function criarBotaoEditar(id) {
 }
 
 function renderizarDemandas(demandas, podeEditar) {
+    // Recria as linhas com os dados retornados pela API e só mostra edição a quem tem permissão.
     corpoTabela.replaceChildren();
     demandas.forEach((demanda) => {
         const linha = document.createElement("tr");
@@ -86,6 +89,7 @@ function renderizarDemandas(demandas, podeEditar) {
 
 async function carregarDemandas() {
     clearTimeout(temporizadorBusca);
+    // Cancela a consulta anterior para que uma resposta atrasada não sobrescreva filtros mais novos.
     consultaAtual?.abort();
     const controlador = new AbortController();
     consultaAtual = controlador;
@@ -108,6 +112,7 @@ async function carregarDemandas() {
     try {
         const opcoes = { signal: controlador.signal };
         const consultaFiltrada = fetch(parametros.size ? `/demandas?${parametros}` : "/demandas", opcoes);
+        // Quando há filtros, faz uma segunda consulta sem parâmetros para calcular o resumo geral.
         const [resposta, respostaResumo, podeEditar] = await Promise.all([
             consultaFiltrada,
             parametros.size ? fetch("/demandas", opcoes) : consultaFiltrada,
@@ -134,6 +139,7 @@ async function carregarDemandas() {
 campoBusca.addEventListener("input", () => {
     consultaAtual?.abort();
     clearTimeout(temporizadorBusca);
+    // Aguarda uma pausa curta na digitação antes de consultar a API.
     temporizadorBusca = setTimeout(carregarDemandas, 250);
 });
 campoStatus.addEventListener("change", carregarDemandas);
