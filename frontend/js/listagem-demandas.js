@@ -18,6 +18,7 @@ let consultaAtual;
 
 formularioFiltros.addEventListener("submit", (event) => event.preventDefault());
 
+// Atualiza os cartões com totais calculados a partir da lista completa.
 function atualizarResumo(demandas) {
     // O resumo recebe a lista completa, sem os filtros aplicados à tabela.
     document.querySelector("#total-demandas").textContent = demandas.length;
@@ -26,12 +27,14 @@ function atualizarResumo(demandas) {
     document.querySelector("#total-criticas").textContent = demandas.filter((item) => item.prioridade === "Crítica").length;
 }
 
+// Cria uma célula de tabela e define o texto exibido nela.
 function adicionarCelula(linha, texto) {
     const celula = document.createElement("td");
     celula.textContent = texto || "—";
     linha.append(celula);
 }
 
+// Converte uma data ISO para o formato dia/mês/ano usado na tabela.
 function formatarData(valor) {
     // Converte datas ISO do banco para o formato dia/mês/ano da interface.
     if (!valor) return "—";
@@ -41,6 +44,7 @@ function formatarData(valor) {
     return `${dia}/${mes}/${ano}`;
 }
 
+// Monta um link para detalhes usando o caminho da tela e o ID da demanda.
 function criarLink(texto, arquivo, id) {
     const link = document.createElement("a");
     link.className = "acao";
@@ -49,6 +53,7 @@ function criarLink(texto, arquivo, id) {
     return link;
 }
 
+// Cria o botão de edição e abre o modal com a demanda selecionada.
 function criarBotaoEditar(id) {
     const botao = document.createElement("button");
     botao.className = "acao";
@@ -58,6 +63,7 @@ function criarBotaoEditar(id) {
     return botao;
 }
 
+// Desenha na tabela as demandas recebidas e mostra as ações permitidas.
 function renderizarDemandas(demandas, podeEditar) {
     // Recria as linhas com os dados retornados pela API e só mostra edição a quem tem permissão.
     corpoTabela.replaceChildren();
@@ -87,6 +93,7 @@ function renderizarDemandas(demandas, podeEditar) {
         : `Exibindo ${demandas.length} demanda(s).`;
 }
 
+// Busca as demandas com os filtros atuais e atualiza a tabela e o resumo.
 async function carregarDemandas() {
     clearTimeout(temporizadorBusca);
     // Cancela a consulta anterior para que uma resposta atrasada não sobrescreva filtros mais novos.
@@ -136,6 +143,7 @@ async function carregarDemandas() {
     }
 }
 
+// Recarrega os resultados quando os filtros ou a ordenação mudam.
 campoBusca.addEventListener("input", () => {
     consultaAtual?.abort();
     clearTimeout(temporizadorBusca);

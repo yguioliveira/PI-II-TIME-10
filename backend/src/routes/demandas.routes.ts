@@ -13,14 +13,17 @@ import type { Demanda } from "../data/demandas";
 
 const router = Router();
 
+// Padroniza textos para comparar valores sem diferenças de acentos ou maiúsculas.
 function normalizar(valor: string): string {
     return valor.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
 }
 
+// Aceita somente texto vindo da requisição e remove espaços nas pontas.
 function valorUnico(valor: unknown): string {
     return typeof valor === "string" ? valor.trim() : "";
 }
 
+// Registra detalhes no servidor e devolve uma resposta segura quando o Oracle falha.
 function erroBanco(res: Response, mensagem: string) {
     console.error(mensagem);
     return res.status(503).json({ erro: "Não foi possível acessar os dados no Oracle." });
@@ -38,12 +41,14 @@ async function validarPrazoFeriado(data: string): Promise<boolean> {
     return feriados.some((feriado) => feriado.date === data);
 }
 
+// Confere se a data está vazia ou se é uma data real no padrão AAAA-MM-DD.
 function dataValida(data: string): boolean {
     return !data || (/^\d{4}-\d{2}-\d{2}$/.test(data)
         && !Number.isNaN(Date.parse(`${data}T00:00:00Z`))
         && new Date(`${data}T00:00:00Z`).toISOString().slice(0, 10) === data);
 }
 
+// Lista no Oracle apenas os projetos que o usuário conectado pode acessar.
 router.get("/projetos", async (_req: Request, res: Response) => {
     const acesso = escopo(res, "p.id_projeto");
     let conexao: oracledb.Connection | undefined;
@@ -65,6 +70,7 @@ router.get("/projetos", async (_req: Request, res: Response) => {
     }
 });
 
+// Busca no Oracle os usuários ativos que podem ser atribuídos a uma demanda.
 router.get("/responsaveis", async (_req: Request, res: Response) => {
     let conexao: oracledb.Connection | undefined;
     try {
@@ -84,6 +90,7 @@ router.get("/responsaveis", async (_req: Request, res: Response) => {
     }
 });
 
+// Consulta demandas no Oracle aplicando filtros, ordenação e escopo de acesso.
 router.get("/demandas", async (req: Request, res: Response) => {
     // Lê os critérios enviados pela tela; cada filtro pode ser combinado com os demais.
     const status = valorUnico(req.query.status);
@@ -206,6 +213,7 @@ router.get("/demandas/:id", async (req: Request, res: Response) => {
     }
 });
 
+// Valida os campos e o feriado, então cria a demanda no Oracle com status inicial Aberta.
 router.post("/demandas", async (req: Request, res: Response) => {
     if (res.locals.usuario.perfil.startsWith("Membro")) return res.status(403).json({ erro: "Ação restrita a gestores." });
     const projetoAcesso = escopo(res, "p.id_projeto");
@@ -299,7 +307,7 @@ router.post("/demandas", async (req: Request, res: Response) => {
     }
 });
 
-// Atualiza os campos editáveis da demanda e registra a nova data de atualização.
+// Valida os dados da edição e grava a demanda atualizada no Oracle.
 router.put("/demandas/:id", async (req: Request, res: Response) => {
     if (res.locals.usuario.perfil.startsWith("Membro")) return res.status(403).json({ erro: "Ação restrita a gestores." });
     const projetoAcesso = escopo(res, "p.id_projeto");

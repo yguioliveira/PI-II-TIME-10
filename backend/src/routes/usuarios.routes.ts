@@ -10,6 +10,7 @@ import { conectarOracle } from "../database";
 
 const router = Router();
 
+// Lista os usuários ativos no Oracle sem retornar informações de senha.
 router.get("/usuarios", async (_req: Request, res: Response) => {
     if (res.locals.usuario.perfil !== "Administrador") {
         return res.status(403).json({ erro: "A lista de usuários é restrita a administradores." });

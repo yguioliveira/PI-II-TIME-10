@@ -4,6 +4,13 @@
     Arquivo: edicao-demanda.js
 */
 
+/*
+ * O fluxo atual de edição usa o modal compartilhado da listagem e está em
+ * modal-demanda.js: ao abrir uma demanda, faz GET /demandas/:id e preenche os
+ * campos; ao salvar, envia PUT /demandas/:id. Esta página antiga encaminha
+ * para a listagem e não carrega este script.
+ */
+
 document.addEventListener('DOMContentLoaded', function () {
 
     const formulario = document.getElementById('formulario-edicao-demanda');
@@ -136,6 +143,8 @@ document.addEventListener('DOMContentLoaded', function () {
         return true;
     }
 
+    // A validação abaixo pertence ao formulário antigo; a persistência atual
+    // acontece pelo PUT no modal-demanda.js, que também exibe erros da API.
     formulario.addEventListener('submit', function (evento) {
         evento.preventDefault();
 
