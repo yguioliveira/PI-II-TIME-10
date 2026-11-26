@@ -23,3 +23,8 @@
     color: var(--cor-texto-secundario);
     font-size: 13px;
 }
+
+button[data-acao-gestor][hidden],
+a[data-acao-gestor][hidden] {
+    display: none;
+}

@@ -59,6 +59,7 @@ document.addEventListener('DOMContentLoaded', function () {
             : 0;
     }
 
+    // Calcula o percentual sobre todas as demandas visíveis à conta.
     function calcularPercentual(quantidade, total) {
         if (total === 0) {
             return '0% do total';
@@ -105,6 +106,7 @@ document.addEventListener('DOMContentLoaded', function () {
         linha.appendChild(celula);
     }
 
+    // Monta as tabelas com as demandas já filtradas pelo servidor.
     function preencherTabela(tabela, demandas, mensagemVazia) {
         tabela.replaceChildren();
 

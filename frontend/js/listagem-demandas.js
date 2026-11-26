@@ -14,6 +14,7 @@ const formularioFiltros = campoBusca.closest("form");
 const corpoTabela = document.querySelector("#linhas-demandas");
 const textoResultado = document.querySelector("#texto-resultado");
 let temporizadorBusca;
+let consultaAtual;
 
 formularioFiltros.addEventListener("submit", (event) => event.preventDefault());
 
@@ -55,7 +56,7 @@ function criarBotaoEditar(id) {
     return botao;
 }
 
-function renderizarDemandas(demandas) {
+function renderizarDemandas(demandas, podeEditar) {
     corpoTabela.replaceChildren();
     demandas.forEach((demanda) => {
         const linha = document.createElement("tr");
@@ -71,8 +72,10 @@ function renderizarDemandas(demandas) {
 
         const acoes = document.createElement("td");
         acoes.append(criarLink("Detalhes", "detalhes-demanda.html", demanda.id));
-        acoes.append(document.createTextNode(" "));
-        acoes.append(criarBotaoEditar(demanda.id));
+        if (podeEditar) {
+            acoes.append(document.createTextNode(" "));
+            acoes.append(criarBotaoEditar(demanda.id));
+        }
         linha.append(acoes);
         corpoTabela.append(linha);
     });
@@ -82,6 +85,11 @@ function renderizarDemandas(demandas) {
 }
 
 async function carregarDemandas() {
+    clearTimeout(temporizadorBusca);
+    consultaAtual?.abort();
+    const controlador = new AbortController();
+    consultaAtual = controlador;
+
     const parametros = new URLSearchParams();
     if (campoBusca.value.trim()) parametros.set("busca", campoBusca.value.trim());
     if (campoStatus.value !== "Todos") parametros.set("status", campoStatus.value);
@@ -94,23 +102,33 @@ async function carregarDemandas() {
 
     textoResultado.textContent = "Carregando demandas...";
     try {
-        const [resposta, respostaResumo] = await Promise.all([
-            fetch(`/demandas?${parametros.toString()}`),
-            fetch("/demandas")
+        const opcoes = { signal: controlador.signal };
+        const consultaFiltrada = fetch(parametros.size ? `/demandas?${parametros}` : "/demandas", opcoes);
+        const [resposta, respostaResumo, podeEditar] = await Promise.all([
+            consultaFiltrada,
+            parametros.size ? fetch("/demandas", opcoes) : consultaFiltrada,
+            permissaoGestor
         ]);
-        const [dados, todasDemandas] = await Promise.all([resposta.json(), respostaResumo.json()]);
+        const dadosFiltrados = resposta.json();
+        const [dados, todasDemandas] = await Promise.all([
+            dadosFiltrados,
+            respostaResumo === resposta ? dadosFiltrados : respostaResumo.json()
+        ]);
+        if (controlador.signal.aborted) return;
         if (redirecionarSeProibido(resposta)) return;
         if (!resposta.ok) throw new Error(dados.erro || "Não foi possível carregar as demandas.");
         if (!respostaResumo.ok) throw new Error(todasDemandas.erro || "Não foi possível carregar o resumo.");
-        renderizarDemandas(dados);
+        renderizarDemandas(dados, podeEditar);
         atualizarResumo(todasDemandas);
     } catch (erro) {
+        if (controlador.signal.aborted) return;
         textoResultado.textContent = erro.message || "Não foi possível carregar as demandas.";
         corpoTabela.replaceChildren();
     }
 }
 
 campoBusca.addEventListener("input", () => {
+    consultaAtual?.abort();
     clearTimeout(temporizadorBusca);
     temporizadorBusca = setTimeout(carregarDemandas, 250);
 });

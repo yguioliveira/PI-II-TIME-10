@@ -47,6 +47,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function abrirModal(id = null) {
+        if (!await permissaoGestor) return;
+
         limparFormulario();
         idEmEdicao = id;
         document.querySelector("#titulo-modal-demanda").textContent = id ? "Editar demanda" : "Nova demanda";

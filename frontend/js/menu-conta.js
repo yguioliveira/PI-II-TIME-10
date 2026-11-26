@@ -15,12 +15,20 @@ async function mostrarContaNoMenu() {
         identidade.querySelector(".menu-conta-nome").textContent = usuario.nome;
         identidade.querySelector(".menu-conta-perfil").textContent = usuario.perfil;
         identidade.hidden = false;
+        return usuario;
     } catch {
         // Uma falha temporária na consulta mantém o menu e o botão Sair disponíveis.
     }
 }
 
-mostrarContaNoMenu();
+const permissaoGestor = mostrarContaNoMenu()
+    .then((usuario) => ["Administrador", "Líder de Projeto"].includes(usuario?.perfil));
+
+permissaoGestor.then((permitido) => {
+    document.querySelectorAll("[data-acao-gestor]").forEach((acao) => {
+        acao.hidden = !permitido;
+    });
+});
 
 // As telas usam o mesmo destino após uma negativa de acesso.
 function redirecionarSeProibido(resposta) {

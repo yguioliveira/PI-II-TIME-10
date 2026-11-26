@@ -129,6 +129,7 @@ main h2 {
     padding: 12px;
 }
 
+/* Os cards quebram linha quando falta espaço. */
 .cards {
     display: flex;
     gap: 14px;
@@ -224,6 +225,7 @@ table {
     border-collapse: collapse;
 }
 
+/* Permite rolar a tabela na horizontal em telas estreitas. */
 .tabela-responsiva {
     overflow-x: auto;
 }
