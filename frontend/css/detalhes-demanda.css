@@ -414,6 +414,12 @@ main h2 {
     color: var(--cor-texto-secundario);
 }
 
+/* Seta entre o valor anterior e o novo no histórico */
+.detalhes-historico-seta {
+    margin: 0 6px;
+    color: var(--cor-texto-secundario);
+}
+
 @media (max-width: 600px) {
     .modal-detalhes {
         padding: 16px;
