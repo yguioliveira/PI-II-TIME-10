@@ -29,7 +29,9 @@ document.addEventListener('DOMContentLoaded', function () {
         atualizacao: document.getElementById('detalhes-atualizacao'),
         editar: document.getElementById('detalhes-editar'),
         listaComentarios: document.getElementById('detalhes-lista-comentarios'),
-        totalComentarios: document.getElementById('detalhes-total-comentarios')
+        totalComentarios: document.getElementById('detalhes-total-comentarios'),
+        listaHistorico: document.getElementById('detalhes-lista-historico'),
+        totalHistorico: document.getElementById('detalhes-total-historico')
     };
 
     const formularioStatus = document.getElementById('detalhes-form-status');
@@ -65,7 +67,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function classeEtiqueta(valor) {
         return 'detalhes-etiqueta etiqueta-' + String(valor)
-            .normalize('NFD').replace(/[̀-ͯ]/g, '')
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
             .toLowerCase().replace(/\s+/g, '-');
     }
 
@@ -139,6 +141,45 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Mostra cada alteração: quem fez, quando e "Campo: antes → depois".
+    function renderizarHistorico(historico) {
+        elementos.listaHistorico.replaceChildren();
+        elementos.totalHistorico.textContent = historico.length;
+
+        if (historico.length === 0) {
+            const vazio = document.createElement('li');
+            vazio.className = 'detalhes-sem-comentarios';
+            vazio.textContent = 'Nenhuma alteração registrada.';
+            elementos.listaHistorico.append(vazio);
+            return;
+        }
+
+        historico.forEach(function (registro) {
+            const item = document.createElement('li');
+            const topo = document.createElement('div');
+            const autor = document.createElement('strong');
+            const data = document.createElement('span');
+            const texto = document.createElement('p');
+            const seta = document.createElement('span');
+
+            topo.className = 'detalhes-comentario-topo';
+            autor.textContent = registro.usuarioNome || 'Usuário removido';
+            data.textContent = formatarData(registro.dataHora, true);
+            seta.className = 'detalhes-historico-seta';
+            seta.textContent = '→';
+            texto.append(`${registro.campo}: ${registro.valorAnterior || 'Não informado'}`, seta, registro.valorNovo || 'Não informado');
+
+            topo.append(autor, data);
+            item.append(topo, texto);
+            elementos.listaHistorico.append(item);
+        });
+    }
+
+    async function carregarHistorico(id) {
+        const historico = await fetch(`/demandas/${encodeURIComponent(id)}/historico`).then(respostaJson);
+        renderizarHistorico(historico);
+    }
+
     async function carregarDemanda(id) {
         const demanda = await fetch(`/demandas/${encodeURIComponent(id)}`).then(respostaJson);
         preencherDemanda(demanda);
@@ -170,7 +211,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         elementos.id.textContent = `Demanda #${id}`;
         try {
-            await Promise.all([carregarDemanda(id), carregarComentarios(id), carregarAutores()]);
+            await Promise.all([carregarDemanda(id), carregarComentarios(id), carregarHistorico(id), carregarAutores()]);
             elementos.conteudo.hidden = false;
         } catch (erro) {
             mostrarErroGeral(erro.message || 'Não foi possível carregar a demanda.');
@@ -215,7 +256,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 body: JSON.stringify({ status: campoNovoStatus.value })
             }).then(respostaJson);
 
-            await carregarDemanda(demandaAtual.id);
+            // Atualiza os dados e o histórico depois de mudar o status.
+            await Promise.all([carregarDemanda(demandaAtual.id), carregarHistorico(demandaAtual.id)]);
         } catch (erro) {
             mostrarErro(campoNovoStatus, erroStatus, erro.message || 'Não foi possível alterar o status.');
         } finally {
