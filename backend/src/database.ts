@@ -2,6 +2,7 @@
 import "dotenv/config";
 import oracledb from "oracledb";
 
+// Abre a conexão somente após verificar se o ambiente fornece usuário, senha e endereço do Oracle.
 export async function conectarOracle() {
     const { ORACLE_USER, ORACLE_PASSWORD, ORACLE_CONNECT_STRING } = process.env;
     if (!ORACLE_USER || !ORACLE_PASSWORD || !ORACLE_CONNECT_STRING) {
