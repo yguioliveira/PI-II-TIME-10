@@ -5,6 +5,7 @@
 */
 
 .modal-demanda {
+    /* Limita o tamanho do diálogo e mantém o conteúdo rolável quando o formulário é alto. */
     width: min(760px, calc(100vw - 32px));
     max-height: min(90vh, 900px);
     overflow: auto;
@@ -16,25 +17,38 @@
     box-shadow: var(--sombra-grande);
 }
 
+/* Escurece a página ao fundo para destacar o modal aberto. */
 .modal-demanda::backdrop { background: rgb(0 0 0 / 65%); }
+
+/* Organiza o título e o botão de fechar em lados opostos do cabeçalho. */
 .modal-cabecalho { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .modal-cabecalho h2 { margin: 0 0 6px; }
 .modal-cabecalho p { margin: 0; color: var(--cor-texto-secundario); }
 .fechar-modal { border: 0; background: transparent; color: inherit; font-size: 28px; cursor: pointer; align-self: flex-start; }
+
+/* Exibe os campos em duas colunas; campos marcados como largos ocupam a linha toda. */
 .modal-demanda form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .campo-modal { min-width: 0; }
 .campo-largo-modal, .erro-modal[role="alert"], .acoes-modal { grid-column: 1 / -1; }
+
+/* Mantém rótulos e controles alinhados e mostra foco e validação dos campos. */
 .campo-modal label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: bold; color: var(--cor-texto-secundario); }
 .campo-modal input, .campo-modal select, .campo-modal textarea { width: 100%; padding: 11px; color: var(--cor-texto); background: var(--cor-fundo); border: 1px solid var(--cor-borda); border-radius: var(--arredondamento-medio); font: inherit; }
 .campo-modal textarea { min-height: 100px; resize: vertical; }
 .campo-modal :focus { outline: 2px solid var(--cor-azul-principal); }
 .campo-modal .invalido { border-color: var(--cor-erro); }
+
+/* Reserva espaço para mensagens de erro e oculta as que não estão ativas. */
 .erro-modal { display: block; min-height: 16px; margin: 5px 0 0; color: var(--cor-erro); font-size: 13px; }
 .erro-modal[hidden] { display: none; }
 .erro-modal[role="alert"] { margin: 0; }
+
+/* Alinha os botões no fim do formulário e sinaliza quando o envio está ocupado. */
 .acoes-modal { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
 .acoes-modal button { padding: 11px 16px; border: 0; border-radius: var(--arredondamento-medio); color: var(--cor-texto); font: inherit; font-weight: bold; cursor: pointer; }
 .acoes-modal .botao-secundario { background: var(--cor-borda); }
 .acoes-modal .botao { background: var(--cor-azul-principal); }
 .acoes-modal button:disabled { opacity: .65; cursor: wait; }
+
+/* Em telas estreitas, usa uma coluna para manter os controles legíveis. */
 @media (max-width: 600px) { .modal-demanda { padding: 18px; } .modal-demanda form { grid-template-columns: 1fr; } .campo-largo-modal, .erro-modal[role="alert"], .acoes-modal { grid-column: 1; } }
