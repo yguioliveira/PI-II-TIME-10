@@ -118,7 +118,7 @@ router.get("/demandas", async (req: Request, res: Response) => {
     const direcaoValor = normalizar(valorUnico(req.query.direcao));
     // A lista permitida limita os campos da ordenação e evita inserir SQL vindo da requisição.
     const colunasOrdenaveis: Record<string, string> = {
-        prioridade: "CASE NLSSORT(TRIM(d.prioridade_demanda), 'NLS_SORT=BINARY_AI') WHEN NLSSORT('Crítica', 'NLS_SORT=BINARY_AI') THEN 1 WHEN NLSSORT('Alta', 'NLS_SORT=BINARY_AI') THEN 2 WHEN NLSSORT('Média', 'NLS_SORT=BINARY_AI') THEN 3 WHEN NLSSORT('Baixa', 'NLS_SORT=BINARY_AI') THEN 4 END",
+        prioridade: "CASE WHEN UPPER(TRIM(d.prioridade_demanda)) LIKE 'CR%' THEN 1 WHEN UPPER(TRIM(d.prioridade_demanda)) LIKE 'AL%' THEN 2 WHEN UPPER(TRIM(d.prioridade_demanda)) LIKE 'M%' THEN 3 WHEN UPPER(TRIM(d.prioridade_demanda)) LIKE 'B%' THEN 4 ELSE 5 END",
         dataCriacao: "d.data_criacao",
         prazoFinalizacao: "d.prazo_finalizacao",
         status: "d.status_demanda"
