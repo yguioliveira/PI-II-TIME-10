@@ -31,6 +31,25 @@
         try { await conexao.close(); } catch { console.error("Falha ao encerrar conexão Oracle."); }
     }
 
+    // Grava uma linha no histórico para cada campo alterado (sem commit: quem chama confirma).
+    export async function registrarHistorico(conexao: oracledb.Connection, demandaId: number, usuarioId: number,
+        alteracoes: { campo: string; anterior: string | null; novo: string | null }[]) {
+        for (const alteracao of alteracoes) {
+            await conexao.execute(
+                `INSERT INTO HISTORICO_DEMANDA (id_demanda, id_usuario, campo_alterado, valor_anterior, valor_novo, data_hora)
+                VALUES (:demandaId, :usuarioId, :campo, :anterior, :novo, :agora)`,
+                { demandaId, usuarioId, ...alteracao, agora: new Date() }
+            );
+        }
+    }
+
+    // Retorna só os campos cujo valor mudou, para a rota de edição registrar no histórico.
+    export function compararCampos(antes: Record<string, string | null>, depois: Record<string, string | null>) {
+        return Object.keys(depois)
+            .filter((campo) => (antes[campo] || null) !== (depois[campo] || null))
+            .map((campo) => ({ campo, anterior: antes[campo] || null, novo: depois[campo] || null }));
+    }
+
     async function buscarStatusDemanda(conexao: oracledb.Connection, id: number, res: Response, alterar = false): Promise<string | null> {
         const acesso = escopo(res, "d.id_projeto", "d.id_responsavel");
         const responsavel = alterar && res.locals.usuario.perfil.startsWith("Membro");
@@ -142,6 +161,41 @@
         }
     });
 
+    // Lista o histórico da demanda, do mais recente para o mais antigo (inclusive se cancelada).
+    router.get("/demandas/:id/historico", async (req: Request, res: Response) => {
+        const id = lerId(String(req.params.id));
+        if (id === null) {
+            return res.status(400).json({ erro: "O id da demanda deve ser um número inteiro positivo." });
+        }
+
+        let conexao: oracledb.Connection | undefined;
+        try {
+            conexao = await conectarOracle();
+            if (await buscarStatusDemanda(conexao, id, res) === null) {
+                return res.locals.usuario.perfil === "Administrador"
+                    ? res.status(404).json({ erro: "Demanda não encontrada." })
+                    : res.status(403).json({ erro: "Você não tem permissão." });
+            }
+            const resultado = await conexao.execute(
+                `SELECT h.campo_alterado AS "campo", h.valor_anterior AS "valorAnterior",
+                    h.valor_novo AS "valorNovo", u.nome_usuario AS "usuarioNome",
+                    TO_CHAR(h.data_hora, 'YYYY-MM-DD"T"HH24:MI:SS') AS "dataHora"
+                FROM HISTORICO_DEMANDA h
+                LEFT JOIN USUARIO u ON u.id_usuario = h.id_usuario
+                WHERE h.id_demanda = :id
+                ORDER BY h.data_hora DESC, h.id_historico DESC`,
+                { id },
+                { outFormat: oracledb.OUT_FORMAT_OBJECT }
+            );
+            return res.status(200).json(resultado.rows ?? []);
+        } catch (erro) {
+            console.error("Falha ao consultar histórico no Oracle.", erro);
+            return res.status(503).json({ erro: "Não foi possível consultar o histórico no Oracle." });
+        } finally {
+            await fecharConexao(conexao);
+        }
+    });
+
     router.patch("/demandas/:id/status", async (req: Request, res: Response) => {
         const id = lerId(String(req.params.id));
         if (id === null) {
@@ -169,6 +223,7 @@
             if (statusAtual === status) {
                 return res.status(400).json({ erro: `A demanda já está com o status "${status}".` });
             }
+            // Membro: só Aberta -> Em andamento -> Em revisão. Gestor também conclui, cancela e devolve da revisão.
             const membro = res.locals.usuario.perfil.startsWith("Membro");
             const permitidos: Record<string, string[]> = membro
                 ? { Aberta: ["Em andamento"], "Em andamento": ["Em revisão"] }
@@ -180,9 +235,13 @@
             await conexao.execute(
                 `UPDATE DEMANDA SET status_demanda = :status, data_atualizacao = :agora
                 WHERE id_demanda = :id`,
-                { id, status, agora: new Date() },
-                { autoCommit: true }
+                { id, status, agora: new Date() }
             );
+            // Registra a mudança no histórico e confirma tudo junto.
+            await registrarHistorico(conexao, id, res.locals.usuario.id, [{
+                campo: status === "Cancelada" ? "Cancelamento" : "Status", anterior: statusAtual, novo: status
+            }]);
+            await conexao.commit();
             return res.status(200).json({ id, statusAnterior: statusAtual, status });
         } catch (erro) {
             console.error("Falha ao alterar status no Oracle.", erro);
