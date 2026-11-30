@@ -134,7 +134,22 @@ Todas as rotas abaixo usam a base `http://localhost:3000`. Para os POSTs, envie 
 
 ### Login com Oracle
 
-O login consulta `USUARIO` e `PERFIL` no Oracle. A carga inicial inclui `admin.demo@pi.example`, `lider.demo@pi.example` e `membro.demo@pi.example` como contas ativas, além de `inativo.demo@pi.example` para testar a recusa de acesso. Use a senha fictícia `DemoPI@2026` **somente no ambiente de teste**. O SQL contém apenas os hashes, e a senha de conexão do Oracle continua fora do Git. Para gerar o hash de outras contas, use o [script de geração de hash](backend/scripts/gerar-hash.cjs).
+### Contas de demonstração
+
+Após executar a carga inicial do Oracle e iniciar o sistema, use uma das contas abaixo na tela de login.
+
+| Nome | E-mail | Perfil | Projetos da demonstração |
+| --- | --- | --- | --- |
+| Ana Martins | `admin.demo@pi.example` | Administradora | Portal Acadêmico e Central de Suporte |
+| Bruno Costa | `lider.demo@pi.example` | Líder | Portal Acadêmico |
+| Camila Souza | `membro.demo@pi.example` | Membro | Portal Acadêmico |
+| Elisa Rocha | `lider.suporte.demo@pi.example` | Líder | Central de Suporte |
+| Felipe Alves | `membro.suporte.demo@pi.example` | Membro | Central de Suporte |
+| Diego Lima | `inativo.demo@pi.example` | Membro inativo | Acesso bloqueado |
+
+**Senha padrão das contas de demonstração:** `DemoPI@2026`. Use essa senha apenas no ambiente de teste. O login de Diego deve ser recusado mesmo com a senha correta.
+
+O SQL contém apenas os hashes, e a senha de conexão do Oracle continua fora do Git. Para gerar o hash de outras contas, use o [script de geração de hash](backend/scripts/gerar-hash.cjs).
 
 Exemplo de corpo para `POST /login`:
 
