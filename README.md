@@ -1,8 +1,8 @@
-# PI-II-TIME 10 — Sistema de Acompanhamento de Demandas de Desenvolvimento
+# PI-II-TIME-10 — Sistema de Acompanhamento de Demandas de Desenvolvimento
 
 Sistema para organizar demandas de desenvolvimento vinculadas a projetos, como tarefas, defeitos, melhorias e documentação. Desenvolvido no curso de Engenharia de Software, na disciplina de **Projeto Integrador II**.
 
-O repositório reúne uma interface em HTML, CSS e JavaScript e uma API em Node.js, Express e TypeScript. Login, usuários, projetos, dashboard, listagem, cadastro, edição e detalhes consultam o Oracle. A integração de comentários e mudança de status também usa o Oracle; veja as limitações abaixo.
+O repositório reúne uma interface em HTML, CSS e JavaScript e uma API em Node.js, Express e TypeScript. Login, usuários, projetos, dashboard, listagem, cadastro, edição e detalhes consultam o Oracle. Os comentários, as mudanças de status e o histórico de transições são persistidos no Oracle.
 
 ## Funcionalidades
 
@@ -82,45 +82,28 @@ No SQL Developer, conecte-se a um **esquema de teste vazio** com permissão para
 
 Execute cada script uma vez. Eles não apagam dados existentes. Se o seu esquema já estiver preparado, não rode os scripts novamente.
 
-### Backend
+### Iniciar a aplicação
 
-```bash
-# entre na pasta do backend
+A partir da raiz do repositório, abra o PowerShell e execute:
+
+```powershell
 cd backend
-
-# instale as dependências
 npm ci
-
-# apenas na primeira configuração: copie o modelo e preencha as credenciais
-cp .env.example .env
-
-# compile o TypeScript e inicie o servidor em modo de desenvolvimento
-npm start
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-O servidor escuta na porta `3000`. O comando `npm start` utiliza `tsc-watch` para compilar os arquivos de `src/` em `lib/`, executar `lib/index.js` e reiniciar o servidor após alterações compiladas com sucesso. Para encerrar, utilize `Ctrl+C` no terminal.
+Preencha `ORACLE_USER`, `ORACLE_PASSWORD` e `ORACLE_CONNECT_STRING` em `backend/.env` com os dados do esquema preparado. Em seguida, no mesmo terminal, execute `npm start`. O TypeScript será compilado e o Express servirá a API e a interface na porta 3000.
 
-Antes de iniciar, preencha ORACLE_USER, ORACLE_PASSWORD e ORACLE_CONNECT_STRING em backend/.env.
-Não sobrescreva um .env já configurado e não publique suas credenciais no GitHub.
-Cada integrante configura seu próprio arquivo.
-
-A pasta `lib/` é gerada pela compilação e não precisa ser versionada. Os registros gravados no Oracle continuam disponíveis depois que o servidor reinicia.
-
-Para verificar o funcionamento, acesse [http://localhost:3000/usuarios](http://localhost:3000/usuarios). A API disponibiliza os caminhos listados na seção de rotas; a raiz `/` não possui uma página ou resposta de apresentação.
-
-### Frontend
-
-O Express também serve o frontend, que não exige build. Com o backend rodando, abra [http://localhost:3000/pages/login.html](http://localhost:3000/pages/login.html). Esse endereço mantém a tela e a API na mesma origem para a chamada POST /login.
-
-O login valida os campos, envia e-mail e senha à API e só redireciona após resposta de sucesso do Oracle. A listagem permite abrir um modal para cadastrar ou editar uma demanda.
+Abra a [tela de login](http://localhost:3000/pages/login.html) e use uma das [contas de demonstração](#contas-de-demonstração). Para encerrar o servidor, pressione Ctrl+C.
 
 ## Rotas da API
 
-Todas as rotas abaixo usam a base `http://localhost:3000`. Para os POSTs, envie o corpo em JSON com o cabeçalho `Content-Type: application/json`.
+Todas as rotas abaixo usam a base `http://localhost:3000`. Nas requisições com corpo, envie JSON com o cabeçalho `Content-Type: application/json`.
 
 | Tela ou área | Método | Rota | Comportamento |
 | ------------ | ------ | ---- | ------------- |
 | Login | POST | `/login` | Confere e-mail e senha; retorna dados e perfil sem senha |
+| Sessão | POST | `/logout` | Encerra a sessão atual | 
 | Usuários | GET | `/usuarios` | Lista usuários ativos do Oracle sem senhas |
 | Dashboard | GET | `/dashboard` | Retorna totais, agrupamentos, críticas em aberto e próximas do prazo |
 | Listagem | GET | `/demandas` | Lista demandas com filtros, busca e ordenação |
@@ -128,13 +111,12 @@ Todas as rotas abaixo usam a base `http://localhost:3000`. Para os POSTs, envie 
 | Projetos | GET | `/projetos` | Lista projetos do Oracle |
 | Detalhes e edição | GET | `/demandas/:id` | Retorna os dados de uma demanda do Oracle |
 | Edição | PUT | `/demandas/:id` | Valida prazo com BrasilAPI e atualiza a demanda no Oracle |
-| Status | PATCH | `/demandas/:id/status` | Atualiza o status no Oracle; as regras do ciclo de vida ainda estão incompletas |
+| Status | PATCH | `/demandas/:id/status` | Valida a transição por perfil e registra a mudança no histórico |
 | Comentários | GET | `/demandas/:id/comentarios` | Lista os comentários vinculados à demanda |
 | Comentários | POST | `/demandas/:id/comentarios` | Valida e registra um comentário com usuário e data/hora |
+| Histórico | GET | `/demandas/:id/historico` | Consulta as alterações registradas para a demanda |
 
-### Login com Oracle
-
-### Contas de demonstração
+## Contas de demonstração
 
 Após executar a carga inicial do Oracle e iniciar o sistema, use uma das contas abaixo na tela de login.
 
@@ -184,7 +166,7 @@ Exemplos de caminhos para testar:
 
 Os tipos aceitos são `Tarefa`, `Defeito`, `Melhoria` e `Documentação`; as prioridades são `Crítica`, `Alta`, `Média` e `Baixa`. O campo opcional `prazoFinalizacao` deve conter uma data existente no formato `AAAA-MM-DD` e não pode ser feriado nacional. A validação consulta BrasilAPI no backend. O servidor define automaticamente o status `Aberta`, `dataCriacao` e `dataAtualizacao`, retornando `201` no cadastro ou `400` para dados inválidos. O PUT exige os mesmos campos editáveis, permite deixar prazo e responsável vazios e atualiza `dataAtualizacao`.
 
-`POST /demandas/:id/comentarios` recebe `texto` não vazio e `usuarioId` numérico de um usuário existente. O servidor vincula o comentário à demanda e registra a data/hora automaticamente. Retorna `201` no sucesso, `400` para dados inválidos e `404` quando a demanda não existe. As consultas de detalhes e comentários também retornam `404` para demandas inexistentes.
+`POST /demandas/:id/comentarios` recebe `texto` não vazio. A autoria vem da sessão autenticada. O servidor vincula o comentário à demanda e registra a data/hora automaticamente. Retorna `201` no sucesso, `400` para dados inválidos e `404` quando a demanda não existe. As consultas de detalhes e comentários também retornam `404` para demandas inexistentes.
 
 ### Critérios do dashboard
 
@@ -198,21 +180,19 @@ As requisições podem ser executadas no Thunder Client, Postman ou Insomnia, co
 
 Para conferir o login, substitua os valores do exemplo por uma conta ativa do Oracle e verifique o retorno `200` sem senha. Remova o campo `senha` para obter `400`, informe uma senha incorreta para obter `401` ou teste a indisponibilidade do banco para obter `503`. A consulta `GET /usuarios` retorna os usuários ativos do Oracle.
 
-Para conferir o cadastro e a edição, envie os campos ao Oracle por `POST /demandas` ou `PUT /demandas/:id`. A validação de feriados requer conexão externa com BrasilAPI. Para os comentários, utilize o ID de uma demanda existente no caminho e o ID numérico de um usuário no corpo.
+Para conferir o cadastro e a edição, envie os campos ao Oracle por `POST /demandas` ou `PUT /demandas/:id`. A validação de feriados requer conexão externa com BrasilAPI. Para os comentários, utilize o ID de uma demanda existente no caminho e envie o texto do comentário no corpo.
 
 O projeto não possui uma suíte automatizada configurada em `npm test`.
 
 ## Dados e comportamento
 
-A dashboard e os formulários usam os dados do Oracle. A modelagem define `COMENTARIO.TEXTO` e `COMENTARIO.DATA_HORA`. Se Detalhes retornar `503` nos comentários, confira se a revisão do backend usa essas colunas na leitura e na gravação; versões com `TEXTO_COMENTARIO` e `DATA_COMENTARIO` são incompatíveis com o script de criação deste guia.
-
 O perfil retornado pelo login vem da tabela PERFIL. As páginas internas e as rotas de negócio exigem uma sessão válida. Após o login, o navegador recebe um cookie HttpOnly; para testar a API em um cliente HTTP, mantenha os cookies entre requisições. O botão Sair envia `POST /logout` e encerra a sessão no servidor. A sessão expira em oito horas e é perdida quando o backend reinicia.
 
-## Próximas integrações
+## Conferência da demonstração
 
-- Validar as permissões de Administrador, Líder de Projeto e Membro com usuários vinculados a projetos diferentes.
-- Completar as regras de transição e cancelamento e registrar automaticamente o histórico de alterações.
-- Validar os fluxos completos de demandas, comentários, indicadores e permissões.
+Na carga inicial, Ana vê cinco demandas, uma por status. Bruno vê as três do Portal Acadêmico e Elisa vê as duas da Central de Suporte. No dashboard da administradora, há duas demandas críticas, das quais uma está em aberto.
+
+Para acompanhar uma mudança, entre como Camila, abra a demanda 1 e altere o status de Aberta para Em andamento. Reabra os detalhes e consulte o histórico. Essa operação modifica os dados de demonstração.
 
 ## Documentação
 
