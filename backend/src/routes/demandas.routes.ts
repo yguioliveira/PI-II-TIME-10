@@ -9,6 +9,7 @@ import { Router, Request, Response } from "express";
 import oracledb from "oracledb";
 import { escopo } from "../rotas-acesso";
 import { conectarOracle } from "../database";
+import { compararCampos, registrarHistorico } from "./detalhes.routes";
 import type { Demanda } from "../data/demandas";
 
 const router = Router();
@@ -307,7 +308,7 @@ router.post("/demandas", async (req: Request, res: Response) => {
     }
 });
 
-// Valida os dados da edição e grava a demanda atualizada no Oracle.
+// Valida e atualiza a demanda; registra no histórico as mudanças de responsável, prioridade e prazo.
 router.put("/demandas/:id", async (req: Request, res: Response) => {
     if (res.locals.usuario.perfil.startsWith("Membro")) return res.status(403).json({ erro: "Ação restrita a gestores." });
     const projetoAcesso = escopo(res, "p.id_projeto");
@@ -338,11 +339,18 @@ router.put("/demandas/:id", async (req: Request, res: Response) => {
     try {
         conexao = await conectarOracle();
         const acesso = escopo(res, "d.id_projeto");
-        const existente = await conexao.execute(
-            `SELECT id_demanda FROM DEMANDA d WHERE id_demanda = :id AND ${acesso.sql} FOR UPDATE`,
-            { id, ...acesso.binds }
+        const existente = await conexao.execute<{
+            responsavelId: number | null;
+            prioridade: string;
+            prazoFinalizacao: string | null;
+        }>(
+            `SELECT d.id_responsavel AS "responsavelId", d.prioridade_demanda AS "prioridade",
+                    TO_CHAR(d.prazo_finalizacao, 'YYYY-MM-DD') AS "prazoFinalizacao"
+             FROM DEMANDA d WHERE d.id_demanda = :id AND ${acesso.sql} FOR UPDATE`,
+            { id, ...acesso.binds }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
         );
-        if (!existente.rows?.length) return res.locals.usuario.perfil === "Administrador"
+        const anterior = existente.rows?.[0];
+        if (!anterior) return res.locals.usuario.perfil === "Administrador"
             ? res.status(404).json({ erro: "Demanda não encontrada." })
             : res.status(403).json({ erro: "Você não tem permissão." });
         const projetoResult = await conexao.execute<{ id: number }>(`SELECT id_projeto AS "id" FROM PROJETO p WHERE LOWER(nome_projeto) = LOWER(:nome) AND ${projetoAcesso.sql}`, { nome: projeto, ...projetoAcesso.binds }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 });
@@ -351,11 +359,40 @@ router.put("/demandas/:id", async (req: Request, res: Response) => {
             ? res.status(400).json({ erro: "O projeto informado não existe." })
             : res.status(403).json({ erro: "Você não tem permissão." });
         let responsavelId: number | null = null;
+        let responsavelNovo: string | null = null;
         if (responsavel) {
-            const usuarioResult = await conexao.execute<{ id: number }>(`SELECT id_usuario AS "id" FROM USUARIO WHERE LOWER(nome_usuario) = LOWER(:nome) AND ativo = 'S'`, { nome: responsavel }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 });
+            const usuarioResult = await conexao.execute<{ id: number; nome: string }>(
+                `SELECT id_usuario AS "id", nome_usuario AS "nome"
+                 FROM USUARIO WHERE LOWER(nome_usuario) = LOWER(:nome) AND ativo = 'S'`,
+                { nome: responsavel }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
+            );
             responsavelId = usuarioResult.rows?.[0]?.id ?? null;
             if (responsavelId === null) return res.status(400).json({ erro: "O responsável informado não existe ou está inativo." });
+            responsavelNovo = usuarioResult.rows?.[0]?.nome ?? responsavel;
         }
+        let responsavelAnterior: string | null = null;
+        if (anterior.responsavelId !== null) {
+            const usuarioAnterior = await conexao.execute<{ nome: string }>(
+                `SELECT nome_usuario AS "nome" FROM USUARIO WHERE id_usuario = :id`,
+                { id: anterior.responsavelId }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
+            );
+            responsavelAnterior = usuarioAnterior.rows?.[0]?.nome ?? null;
+        }
+
+        // Reúne os valores exibidos na tela; o helper compara e retorna somente os campos alterados.
+        const alteracoes = compararCampos(
+            {
+                "Responsável": responsavelAnterior,
+                "Prioridade": anterior.prioridade,
+                "Prazo de finalização": anterior.prazoFinalizacao
+            },
+            {
+                "Responsável": responsavelNovo,
+                "Prioridade": prioridade,
+                "Prazo de finalização": prazoFinalizacao || null
+            }
+        );
+        const atualizadaEm = new Date();
         await conexao.execute(
             `UPDATE DEMANDA SET titulo_demanda = :titulo, descricao_demanda = :descricao,
                  tipo_demanda = :tipo, prioridade_demanda = :prioridade,
@@ -363,9 +400,10 @@ router.put("/demandas/:id", async (req: Request, res: Response) => {
                  prazo_finalizacao = TO_DATE(:prazo, 'YYYY-MM-DD'), data_atualizacao = :atualizadaEm
              WHERE id_demanda = :id`,
             { id, titulo, descricao, tipo, prioridade, projetoId, responsavelId,
-                prazo: prazoFinalizacao || null, atualizadaEm: new Date() },
-            { autoCommit: true }
+                prazo: prazoFinalizacao || null, atualizadaEm }
         );
+        // Salva cada alteração do histórico junto com a edição e confirma ambas no mesmo commit.
+        await registrarHistorico(conexao, id, res.locals.usuario.id, alteracoes);
         const resultado = await conexao.execute<Demanda>(
             `SELECT d.id_demanda AS "id", d.titulo_demanda AS "titulo", NVL(d.descricao_demanda, '') AS "descricao",
                     d.tipo_demanda AS "tipo", d.prioridade_demanda AS "prioridade", d.status_demanda AS "status",
@@ -377,8 +415,13 @@ router.put("/demandas/:id", async (req: Request, res: Response) => {
              LEFT JOIN USUARIO u ON u.id_usuario = d.id_responsavel WHERE d.id_demanda = :id`,
             { id }, { outFormat: oracledb.OUT_FORMAT_OBJECT, maxRows: 1 }
         );
+        await conexao.commit();
         return res.status(200).json(resultado.rows?.[0]);
-    } catch {
+    } catch (erro) {
+        if (conexao) {
+            try { await conexao.rollback(); } catch { console.error("Falha ao desfazer atualização incompleta da demanda."); }
+        }
+        console.error("Falha ao atualizar demanda e registrar histórico.", erro);
         return erroBanco(res, "Falha ao atualizar demanda no Oracle.");
     } finally {
         if (conexao) { try { await conexao.close(); } catch { console.error("Falha ao encerrar conexão Oracle."); } }
