@@ -51,7 +51,30 @@ BEGIN
     INSERT INTO PARTICIPACAO_PROJETO (id_usuario, id_projeto) VALUES (v_segundo_membro, v_suporte);
     INSERT INTO PARTICIPACAO_PROJETO (id_usuario, id_projeto) VALUES (v_segundo_lider, v_suporte);
 
-    -- Demandas, comentários e histórico serão criados usando a aplicação.
+    INSERT INTO DEMANDA (id_projeto, id_responsavel, titulo_demanda, descricao_demanda,
+                         tipo_demanda, prioridade_demanda, status_demanda, prazo_finalizacao)
+    VALUES (v_portal, v_camila, 'Corrigir erro ao confirmar matrícula',
+            'Atividade de demonstração: Corrigir erro ao confirmar matrícula.', 'Defeito', 'Crítica', 'Aberta', TRUNC(SYSDATE) + 3);
+
+    INSERT INTO DEMANDA (id_projeto, id_responsavel, titulo_demanda, descricao_demanda,
+                         tipo_demanda, prioridade_demanda, status_demanda, prazo_finalizacao)
+    VALUES (v_portal, v_camila, 'Adicionar filtro de disciplinas por semestre',
+            'Atividade de demonstração: Adicionar filtro de disciplinas por semestre.', 'Melhoria', 'Alta', 'Em andamento', TRUNC(SYSDATE) + 10);
+
+    INSERT INTO DEMANDA (id_projeto, id_responsavel, titulo_demanda, descricao_demanda,
+                         tipo_demanda, prioridade_demanda, status_demanda, prazo_finalizacao)
+    VALUES (v_portal, v_camila, 'Revisar o guia de rematrícula',
+            'Atividade de demonstração: Revisar o guia de rematrícula.', 'Documentação', 'Média', 'Em revisão', TRUNC(SYSDATE) + 4);
+
+    INSERT INTO DEMANDA (id_projeto, id_responsavel, titulo_demanda, descricao_demanda,
+                         tipo_demanda, prioridade_demanda, status_demanda, prazo_finalizacao)
+    VALUES (v_suporte, v_segundo_membro, 'Corrigir falha no envio de chamados',
+            'Atividade de demonstração: Corrigir falha no envio de chamados.', 'Defeito', 'Crítica', 'Concluída', TRUNC(SYSDATE) + 8);
+
+    INSERT INTO DEMANDA (id_projeto, id_responsavel, titulo_demanda, descricao_demanda,
+                         tipo_demanda, prioridade_demanda, status_demanda, prazo_finalizacao)
+    VALUES (v_suporte, v_segundo_membro, 'Atualizar categorias de atendimento',
+            'Atividade de demonstração: Atualizar categorias de atendimento.', 'Tarefa', 'Baixa', 'Cancelada', TRUNC(SYSDATE) + 9);
 END;
 /
 COMMIT;

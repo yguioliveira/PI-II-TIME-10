@@ -78,7 +78,7 @@ PI-II-TIME-10/
 No SQL Developer, conecte-se a um **esquema de teste vazio** com permissão para criar tabelas. Execute como script (F5), na ordem:
 
 1. [Criar as tabelas](docs/oracle/01-criar-tabelas.sql): perfis, usuários, projetos, participações, demandas, comentários e histórico.
-2. [Inserir os dados fictícios](docs/oracle/02-inserir-dados-teste.sql): três perfis, seis usuários (um inativo) e dois projetos. Cada líder e cada membro tem vínculo com somente um projeto. Cadastre as demandas pelo site durante a demonstração.
+2. [Inserir os dados fictícios](docs/oracle/02-inserir-dados-teste.sql): três perfis, seis usuários (um inativo) e dois projetos. Cada líder e cada membro tem vínculo com somente um projeto. Em um esquema novo, a carga cria cinco demandas (IDs 1 a 5), três no Portal e duas no Suporte, uma em cada status. Há duas críticas, das quais uma está em aberto. O primeiro cadastro adicional pela interface recebe o ID 6 se nenhuma outra inserção consumir o número. Execute a carga apenas uma vez no esquema novo.
 
 Execute cada script uma vez. Eles não apagam dados existentes. Se o seu esquema já estiver preparado, não rode os scripts novamente.
 
