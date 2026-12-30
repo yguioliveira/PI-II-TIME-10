@@ -1,34 +1,72 @@
-# PI-II-TIME-10 — Sistema de Acompanhamento de Demandas de Desenvolvimento
+<p align="center">
+  <img src="docs/assets/banner.webp" width="100%" alt="Gerenciador de Demandas: login com sessão, permissões por perfil e prazos atrasados à vista, sobre Oracle. Projeto Integrador II, em equipe.">
+</p>
 
-Sistema para organizar demandas de desenvolvimento vinculadas a projetos, como tarefas, defeitos, melhorias e documentação. Desenvolvido no curso de Engenharia de Software, na disciplina de **Projeto Integrador II**.
+# Acompanhamento de demandas de desenvolvimento
 
-O repositório reúne uma interface em HTML, CSS e JavaScript e uma API em Node.js, Express e TypeScript. Login, usuários, projetos, dashboard, listagem, cadastro, edição e detalhes consultam o Oracle. Os comentários, as mudanças de status e o histórico de transições são persistidos no Oracle.
+Aplicação web para organizar tarefas, defeitos, melhorias e documentação de projetos de software. Foi desenvolvida em equipe no **Projeto Integrador II** de Engenharia de Software da PUC-Campinas.
+
+[Funcionalidades](#funcionalidades) · [Minha contribuição](#minha-contribuição) · [Arquitetura](#arquitetura) · [Executar](#como-executar-o-projeto) · [Equipe](#equipe-e-contexto-acadêmico)
+
+## O problema
+
+Em um time com mais de um projeto, é preciso saber o que está aberto, quem responde por cada item, o que é crítico e o que já passou do prazo, sem que qualquer pessoa veja ou altere tudo.
 
 ## Funcionalidades
 
-- Login por e-mail e senha, com retorno dos dados e do perfil do usuário;
-- Consulta de usuários e projetos cadastrados;
-- Cadastro de demandas com validação de campos, projeto, responsável e prazo;
-- Listagem de demandas com filtros combinados, busca por título ou descrição e ordenação;
-- Consulta dos detalhes de uma demanda;
-- Consulta e registro de comentários com identificação do usuário e data/hora;
-- Dashboard com contagens por status, prioridade e tipo, demandas críticas em aberto e próximas do prazo.
+- Login com e-mail e senha, sessão no servidor e logout;
+- Permissões por perfil: administradora, líder de projeto e membro;
+- Cadastro e edição de demandas, com validação de prazo contra feriados nacionais (BrasilAPI);
+- Listagem com filtros combinados, busca e ordenação;
+- Mudança de status com histórico e comentários por demanda;
+- Dashboard por status, prioridade e tipo, com críticas, atrasadas e próximas do prazo.
 
-A interface contém telas de login, dashboard, listagem, detalhes e formulários de demanda em modal na listagem. O cadastro e a edição usam a API e persistem no Oracle.
+<img src="docs/assets/dashboard.webp" width="100%" alt="Dashboard com cinco demandas fictícias, contagens por status, prioridade e tipo e uma demanda crítica atrasada.">
 
-## Tecnologias utilizadas
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/login.webp" width="100%" alt="Tela de login com a lista de requisitos de senha."></td>
+<td width="50%"><img src="docs/assets/detalhes.webp" width="100%" alt="Detalhes de uma demanda crítica, com responsável, prazo atrasado e mudança de status."></td>
+</tr>
+<tr>
+<td align="center"><sub>Login com validação no navegador e no servidor</sub></td>
+<td align="center"><sub>Detalhes, status e prazo</sub></td>
+</tr>
+</table>
 
-| Camada                   | Tecnologia                                             |
-| ------------------------ | ------------------------------------------------------ |
-| Frontend                 | HTML5, CSS3 e JavaScript                                |
-| Backend                  | Node.js, Express e TypeScript                           |
-| Compilação do backend    | TypeScript e tsc-watch                                  |
-| Armazenamento            | Oracle                                                  |
-| Verificação de senhas    | bcryptjs, com hash na coluna senha_hash                  |
-| Configuração local       | dotenv e arquivo .env ignorado pelo Git                  |
-| Controle de versão       | Git                                                    |
-| Repositório              | GitHub                                                 |
-| Gerenciamento de tarefas | GitHub Projects                                        |
+<sub>Imagens: interface e API do projeto executadas localmente com dados fictícios, baseados na carga de teste. O Oracle foi substituído por dados em memória apenas para as capturas.</sub>
+
+## Minha contribuição
+
+- **Tela de login** e validações de formulário;
+- **Autenticação** no Oracle com senha protegida por bcrypt;
+- **Sessões** com cookie HttpOnly, expiração e logout;
+- **Controle de acesso** por perfil e projeto, e menu de conta;
+- **Destaque de demandas atrasadas**;
+- **Scripts Oracle** de criação das tabelas e carga fictícia.
+
+Listagem, cadastro, edição, detalhes e dashboard são trabalho dos colegas de equipe, com integrações minhas em alguns pontos. O histórico de commits mostra a autoria de cada parte.
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+  U[Navegador<br>HTML, CSS, JavaScript] -->|cookie de sessão| A[API Express<br>TypeScript]
+  A --> P{Sessão e perfil}
+  P --> D[(Oracle)]
+  A -->|feriados| B[BrasilAPI]
+```
+
+## Tecnologias
+
+| Camada | Tecnologia |
+| --- | --- |
+| Frontend | HTML5, CSS3 e JavaScript |
+| Backend | Node.js, Express e TypeScript |
+| Banco de dados | Oracle |
+| Senhas | bcryptjs |
+| Configuração | dotenv, com `.env` fora do Git |
+| Organização | Git, GitHub e GitHub Projects |
 
 ## Estrutura do repositório
 
@@ -94,9 +132,47 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 
 Preencha `ORACLE_USER`, `ORACLE_PASSWORD` e `ORACLE_CONNECT_STRING` em `backend/.env` com os dados do esquema preparado. Em seguida, no mesmo terminal, execute `npm start`. O TypeScript será compilado e o Express servirá a API e a interface na porta 3000.
 
-Abra a [tela de login](http://localhost:3000/pages/login.html) e use uma das [contas de demonstração](#contas-de-demonstração). Para encerrar o servidor, pressione Ctrl+C.
+Abra a [tela de login](http://localhost:3000/pages/login.html), defina a senha das contas como descrito em [Contas de demonstração](#contas-de-demonstração) e entre com uma delas. Para encerrar o servidor, pressione Ctrl+C.
 
-## Rotas da API
+## Contas de demonstração
+
+Após executar a carga inicial do Oracle e iniciar o sistema, use uma das contas abaixo na tela de login.
+
+| Nome | E-mail | Perfil | Projetos da demonstração |
+| --- | --- | --- | --- |
+| Ana Martins | `admin.demo@pi.example` | Administradora | Portal Acadêmico e Central de Suporte |
+| Bruno Costa | `lider.demo@pi.example` | Líder | Portal Acadêmico |
+| Camila Souza | `membro.demo@pi.example` | Membro | Portal Acadêmico |
+| Elisa Rocha | `lider.suporte.demo@pi.example` | Líder | Central de Suporte |
+| Felipe Alves | `membro.suporte.demo@pi.example` | Membro | Central de Suporte |
+| Diego Lima | `inativo.demo@pi.example` | Membro inativo | Acesso bloqueado |
+
+### Definir a senha das contas
+
+As contas são fictícias e a senha não é publicada aqui. Depois da carga, escolha uma senha (8 caracteres ou mais, com maiúscula, minúscula, número e especial), gere o hash e aplique no esquema de teste:
+
+```powershell
+cd backend
+Read-Host "Senha das contas de teste" | node scripts/gerar-hash.cjs
+```
+
+```sql
+UPDATE USUARIO SET senha_hash = '<hash gerado>' WHERE email_usuario LIKE '%@pi.example';
+COMMIT;
+```
+
+A conta de Diego está inativa: o login deve ser recusado mesmo com a senha correta.
+
+## Conferência da demonstração
+
+Na carga inicial, Ana vê cinco demandas, uma por status. Bruno vê as três do Portal Acadêmico e Elisa vê as duas da Central de Suporte. No dashboard da administradora, há duas demandas críticas, das quais uma está em aberto.
+
+Para acompanhar uma mudança, entre como Camila, abra a demanda 1 e altere o status de Aberta para Em andamento. Reabra os detalhes e consulte o histórico. Essa operação modifica os dados de demonstração.
+
+## Referência da API
+
+<details>
+<summary>Rotas, login, filtros e cadastro</summary>
 
 Todas as rotas abaixo usam a base `http://localhost:3000`. Nas requisições com corpo, envie JSON com o cabeçalho `Content-Type: application/json`.
 
@@ -115,23 +191,6 @@ Todas as rotas abaixo usam a base `http://localhost:3000`. Nas requisições com
 | Comentários | GET | `/demandas/:id/comentarios` | Lista os comentários vinculados à demanda |
 | Comentários | POST | `/demandas/:id/comentarios` | Valida e registra um comentário com usuário e data/hora |
 | Histórico | GET | `/demandas/:id/historico` | Consulta as alterações registradas para a demanda |
-
-## Contas de demonstração
-
-Após executar a carga inicial do Oracle e iniciar o sistema, use uma das contas abaixo na tela de login.
-
-| Nome | E-mail | Perfil | Projetos da demonstração |
-| --- | --- | --- | --- |
-| Ana Martins | `admin.demo@pi.example` | Administradora | Portal Acadêmico e Central de Suporte |
-| Bruno Costa | `lider.demo@pi.example` | Líder | Portal Acadêmico |
-| Camila Souza | `membro.demo@pi.example` | Membro | Portal Acadêmico |
-| Elisa Rocha | `lider.suporte.demo@pi.example` | Líder | Central de Suporte |
-| Felipe Alves | `membro.suporte.demo@pi.example` | Membro | Central de Suporte |
-| Diego Lima | `inativo.demo@pi.example` | Membro inativo | Acesso bloqueado |
-
-**Senha padrão das contas de demonstração:** `DemoPI@2026`. Use essa senha apenas no ambiente de teste. O login de Diego deve ser recusado mesmo com a senha correta.
-
-O SQL contém apenas os hashes, e a senha de conexão do Oracle continua fora do Git. Para gerar o hash de outras contas, use o [script de geração de hash](backend/scripts/gerar-hash.cjs).
 
 Exemplo de corpo para `POST /login`:
 
@@ -174,6 +233,12 @@ Os tipos aceitos são `Tarefa`, `Defeito`, `Melhoria` e `Documentação`; as pri
 - **Críticas em aberto:** demandas em aberto com prioridade `Crítica`.
 - **Próximas do prazo:** demandas em aberto com vencimento entre o dia atual e os próximos sete dias, incluindo os limites. O cálculo considera os dias em UTC.
 
+</details>
+
+## Dados e comportamento
+
+O perfil retornado pelo login vem da tabela PERFIL. As páginas internas e as rotas de negócio exigem uma sessão válida. Após o login, o navegador recebe um cookie HttpOnly; para testar a API em um cliente HTTP, mantenha os cookies entre requisições. O botão Sair envia `POST /logout` e encerra a sessão no servidor. A sessão expira em oito horas e é perdida quando o backend reinicia.
+
 ## Testes da API
 
 As requisições podem ser executadas no Thunder Client, Postman ou Insomnia, com o backend em execução. Consultas usam GET sem Body; login, cadastro e comentários usam POST com Body em JSON.
@@ -184,15 +249,12 @@ Para conferir o cadastro e a edição, envie os campos ao Oracle por `POST /dema
 
 O projeto não possui uma suíte automatizada configurada em `npm test`.
 
-## Dados e comportamento
+## Limitações
 
-O perfil retornado pelo login vem da tabela PERFIL. As páginas internas e as rotas de negócio exigem uma sessão válida. Após o login, o navegador recebe um cookie HttpOnly; para testar a API em um cliente HTTP, mantenha os cookies entre requisições. O botão Sair envia `POST /logout` e encerra a sessão no servidor. A sessão expira em oito horas e é perdida quando o backend reinicia.
-
-## Conferência da demonstração
-
-Na carga inicial, Ana vê cinco demandas, uma por status. Bruno vê as três do Portal Acadêmico e Elisa vê as duas da Central de Suporte. No dashboard da administradora, há duas demandas críticas, das quais uma está em aberto.
-
-Para acompanhar uma mudança, entre como Camila, abra a demanda 1 e altere o status de Aberta para Em andamento. Reabra os detalhes e consulte o histórico. Essa operação modifica os dados de demonstração.
+- Não há suíte de testes automatizados.
+- As sessões ficam em memória e se perdem quando o backend reinicia.
+- O projeto depende de um esquema Oracle acessível.
+- É um trabalho acadêmico, sem implantação pública.
 
 ## Documentação
 
@@ -215,3 +277,5 @@ Para acompanhar uma mudança, entre como Camila, abra a demanda 1 e altere o sta
 **Semestre:** 2º semestre de 2026
 
 **Professora orientadora:** Renata Antonia Tadeu Arantes
+
+**Licença:** nenhuma licença pública foi declarada. O código é um trabalho acadêmico coletivo.
