@@ -66,6 +66,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function atualizarChecklistSenha(valor) {
+        // A lista aparece só quando há algo digitado e ainda falta algum requisito.
+        document.getElementById('requisitos-senha').hidden = !valor
+            || (valor.length >= SENHA_TAMANHO_MINIMO && REGEX_MAIUSCULA.test(valor) && REGEX_MINUSCULA.test(valor)
+                && REGEX_NUMERO.test(valor) && REGEX_ESPECIAL.test(valor));
         atualizarRequisito(reqTamanho, valor.length >= SENHA_TAMANHO_MINIMO);
         atualizarRequisito(reqMaiuscula, REGEX_MAIUSCULA.test(valor));
         atualizarRequisito(reqMinuscula, REGEX_MINUSCULA.test(valor));
@@ -110,8 +114,11 @@ document.addEventListener('DOMContentLoaded', function () {
     campoUsuario.addEventListener('input', validarUsuario);
     campoSenha.addEventListener('input', validarSenha);
 
-    campoSenha.addEventListener('focus', function () {
-        document.getElementById('requisitos-senha').style.display = 'flex';
+    const alternarSenha = document.getElementById('alternar-senha');
+    alternarSenha.addEventListener('click', function () {
+        const mostrar = campoSenha.type === 'password';
+        campoSenha.type = mostrar ? 'text' : 'password';
+        alternarSenha.textContent = mostrar ? 'Ocultar' : 'Mostrar';
     });
 
     // Valida os campos antes de enviar as credenciais à rota de autenticação.

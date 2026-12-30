@@ -9,12 +9,15 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Listagem de Demandas</title>
     <link rel="stylesheet" href="../css/variaveis.css">
     <link rel="stylesheet" href="../css/menu-conta.css">
     <script src="../js/menu-conta.js" defer></script>
     <link rel="stylesheet" href="../css/listagem-demandas.css">
     <link rel="stylesheet" href="../css/modal-demanda.css">
+    <link rel="stylesheet" href="../css/detalhes-demanda.css">
+    <link rel="stylesheet" href="../css/interface.css">
 </head>
     
 <body>
@@ -23,7 +26,7 @@
 
         <div class="menu">
 
-          <h3>MENU</h3>
+          <h3>Demandas</h3>
 
           <a href="dashboard.html">Dashboard</a>
 
@@ -43,21 +46,15 @@
 
         <main>
 
-            <h2>Listagem de Demandas</h2>
-
-            <p class="subtitulo">
-                Organize e acompanhe as demandas de desenvolvimento
-            </p>
-
-
-            <div class="cabecalho">
+            <div class="cabecalho-pagina">
 
                 <div>
-                    <h3>Demandas cadastradas</h3>
+                    <h2>Demandas</h2>
+                    <p class="subtitulo">Busque, filtre e acompanhe o trabalho da equipe.</p>
                 </div>
 
                 <button type="button" id="abrir-cadastro-demanda" class="botao" data-acao-gestor hidden>
-                    Nova Demanda
+                    + Nova demanda
                 </button>
 
             </div>
@@ -92,11 +89,7 @@
 
                 <h3>Filtros e Busca</h3>
 
-                <p class="texto">
-                    Utilize os campos abaixo para encontrar uma demanda.
-                </p>
-
-                <form>
+                <form id="filtros">
 
                     <div class="campo">
                         <label for="busca">
@@ -157,6 +150,13 @@
                     </div>
 
                     <div class="campo">
+                        <label for="projeto">Projeto</label>
+                        <select id="projeto">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
                         <label for="ordenar-por">Ordenar por</label>
                         <select id="ordenar-por">
                             <option value="">Padrão</option>
@@ -175,6 +175,8 @@
                         </select>
                     </div>
 
+                    <button type="button" id="limpar-filtros" class="botao-secundario">Limpar filtros</button>
+
                 </form>
 
             </div>
@@ -189,7 +191,7 @@
 
                 <table>
 
-                    <tr>
+                    <thead><tr>
                         <th>ID</th>
                         <th>Título</th>
                         <th>Projeto</th>
@@ -200,7 +202,7 @@
                         <th>Data de criação</th>
                         <th>Prazo de finalização</th>
                         <th>Ações</th>
-                    </tr>
+                    </tr></thead>
 
                     <tbody id="linhas-demandas"></tbody>
 
@@ -233,6 +235,7 @@
 
     <script src="../js/listagem-demandas.js" defer></script>
     <script src="../js/modal-demanda.js" defer></script>
+    <script src="../js/detalhes-demanda.js" defer></script>
     
 </body>
 

@@ -4,9 +4,102 @@
     Arquivo: detalhes-demanda.js
 */
 
+// Marcação usada na página de detalhes e no diálogo aberto a partir da listagem.
+const MODELO_DETALHES = `
+    <div class="detalhes-cabecalho">
+        <div>
+            <p class="detalhes-rotulo" id="detalhes-id">Demanda</p>
+            <h2 id="detalhes-titulo-modal">Detalhes da demanda</h2>
+            <div class="demanda-etiquetas">
+                <span id="detalhes-status" class="detalhes-etiqueta"></span>
+                <span id="detalhes-prioridade" class="detalhes-etiqueta"></span>
+            </div>
+        </div>
+        <div class="demanda-acoes">
+            <a id="detalhes-editar" class="botao" href="listagem-demandas.html" data-acao-gestor hidden>Editar demanda</a>
+        </div>
+    </div>
+
+    <p id="detalhes-carregando" class="detalhes-texto">Carregando dados da demanda...</p>
+    <p id="detalhes-erro" class="detalhes-erro-geral" role="alert" aria-live="polite" hidden></p>
+
+    <div id="detalhes-conteudo" hidden>
+
+        <section class="detalhes-caixa">
+            <h3>Descrição</h3>
+            <p id="detalhes-descricao" class="detalhes-descricao"></p>
+        </section>
+
+        <section class="detalhes-caixa detalhes-info">
+            <h3>Informações</h3>
+            <dl class="detalhes-grade">
+                <div><dt>Projeto</dt><dd id="detalhes-projeto"></dd></div>
+                <div><dt>Tipo</dt><dd id="detalhes-tipo"></dd></div>
+                <div><dt>Responsável</dt><dd id="detalhes-responsavel"></dd></div>
+                <div><dt>Prazo de finalização</dt><dd id="detalhes-prazo"></dd></div>
+                <div><dt>Criada em</dt><dd id="detalhes-criacao"></dd></div>
+                <div><dt>Atualizada em</dt><dd id="detalhes-atualizacao"></dd></div>
+            </dl>
+            <form id="detalhes-form-status" novalidate>
+                <div class="detalhes-campo">
+                    <label for="detalhes-novo-status">Alterar status</label>
+                    <select id="detalhes-novo-status" required>
+                        <option value="">Selecione um status</option>
+                        <option value="Aberta">Aberta</option>
+                        <option value="Em andamento">Em andamento</option>
+                        <option value="Em revisão">Em revisão</option>
+                        <option value="Concluída">Concluída</option>
+                        <option value="Cancelada">Cancelada</option>
+                    </select>
+                    <span class="detalhes-erro" id="detalhes-erro-status"></span>
+                </div>
+                <button type="submit" id="detalhes-salvar-status" class="botao">Confirmar status</button>
+            </form>
+        </section>
+
+        <section class="detalhes-caixa">
+            <h3>Comentários <span id="detalhes-total-comentarios" class="detalhes-contador">0</span></h3>
+            <ul id="detalhes-lista-comentarios" class="detalhes-comentarios"></ul>
+            <form id="detalhes-form-comentario" novalidate>
+                <!-- O autor é sempre a conta da sessão. -->
+                <div class="detalhes-campo" hidden>
+                    <label for="detalhes-autor">Autor</label>
+                    <select id="detalhes-autor"><option value="">Carregando usuários...</option></select>
+                    <span class="detalhes-erro" id="detalhes-erro-autor"></span>
+                </div>
+                <div class="detalhes-campo">
+                    <label for="detalhes-comentario">Novo comentário</label>
+                    <textarea id="detalhes-comentario" maxlength="1000" placeholder="Escreva um comentário sobre esta demanda..."></textarea>
+                    <span class="detalhes-erro" id="detalhes-erro-comentario"></span>
+                </div>
+                <button type="submit" id="detalhes-salvar-comentario" class="botao">Adicionar comentário</button>
+            </form>
+        </section>
+
+        <!-- Histórico de alterações, preenchido pelo JS -->
+        <section class="detalhes-caixa">
+            <h3>Histórico de alterações <span id="detalhes-total-historico" class="detalhes-contador">0</span></h3>
+            <ul id="detalhes-lista-historico" class="detalhes-comentarios"></ul>
+        </section>
+
+    </div>`;
+
 document.addEventListener('DOMContentLoaded', function () {
 
-    const modal = document.getElementById('modal-detalhes');
+    // Na página de detalhes o conteúdo fica no próprio corpo; na listagem, em um diálogo.
+    const pagina = document.getElementById('conteudo-demanda');
+    let modal = null;
+    if (pagina) {
+        pagina.innerHTML = MODELO_DETALHES;
+    } else {
+        modal = document.createElement('dialog');
+        modal.id = 'modal-detalhes';
+        modal.className = 'modal-detalhes detalhes-conteudo';
+        modal.setAttribute('aria-labelledby', 'detalhes-titulo-modal');
+        modal.innerHTML = '<button type="button" id="fechar-modal-detalhes" class="botao-secundario">Fechar</button>'
+            + MODELO_DETALHES;
+        document.body.append(modal);
+    }
 
     const STATUS_VALIDOS = ['Aberta', 'Em andamento', 'Em revisão', 'Concluída', 'Cancelada'];
     const COMENTARIO_TAMANHO_MINIMO = 5;
@@ -47,6 +140,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const botaoComentario = document.getElementById('detalhes-salvar-comentario');
 
     let demandaAtual = null;
+    let abertura = 0;
+
+    // Avisa a listagem para recarregar quando algo muda pelo diálogo.
+    function avisarListagem() {
+        if (modal) window.dispatchEvent(new CustomEvent('demandas:atualizar'));
+    }
 
     async function respostaJson(resposta) {
         if (redirecionarSeProibido(resposta)) throw new Error("Você não tem permissão.");
@@ -175,19 +274,20 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    async function carregarHistorico(id) {
+    async function carregarHistorico(id, atual = abertura) {
         const historico = await fetch(`/demandas/${encodeURIComponent(id)}/historico`).then(respostaJson);
-        renderizarHistorico(historico);
+        if (atual === abertura) renderizarHistorico(historico);
     }
 
-    async function carregarDemanda(id) {
+    // Cada carregamento confere se a demanda aberta ainda é a mesma antes de desenhar.
+    async function carregarDemanda(id, atual = abertura) {
         const demanda = await fetch(`/demandas/${encodeURIComponent(id)}`).then(respostaJson);
-        preencherDemanda(demanda);
+        if (atual === abertura) preencherDemanda(demanda);
     }
 
-    async function carregarComentarios(id) {
+    async function carregarComentarios(id, atual = abertura) {
         const comentarios = await fetch(`/demandas/${encodeURIComponent(id)}/comentarios`).then(respostaJson);
-        renderizarComentarios(comentarios);
+        if (atual === abertura) renderizarComentarios(comentarios);
     }
 
     async function carregarAutores() {
@@ -201,9 +301,22 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     async function abrirDetalhes(id) {
-        modal.showModal();
+        const atual = ++abertura;
+        demandaAtual = null;
+        elementos.conteudo.hidden = true;
+        elementos.carregando.hidden = false;
+        mostrarErroGeral('');
+        limparCampo(campoNovoStatus, erroStatus);
+        limparCampo(campoComentario, erroComentario);
+        campoComentario.value = '';
+        elementos.titulo.textContent = 'Detalhes da demanda';
+        elementos.status.textContent = '';
+        elementos.status.className = '';
+        elementos.prioridade.textContent = '';
+        elementos.prioridade.className = '';
+        if (modal && !modal.open) modal.showModal();
 
-        if (!/^\d+$/.test(id || '')) {
+        if (!/^\d+$/.test(String(id || ''))) {
             elementos.carregando.hidden = true;
             mostrarErroGeral('Nenhuma demanda informada. Abra os detalhes pela listagem de demandas.');
             return;
@@ -211,12 +324,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         elementos.id.textContent = `Demanda #${id}`;
         try {
-            await Promise.all([carregarDemanda(id), carregarComentarios(id), carregarHistorico(id), carregarAutores()]);
-            elementos.conteudo.hidden = false;
+            await Promise.all([carregarDemanda(id, atual), carregarComentarios(id, atual), carregarHistorico(id, atual), carregarAutores()]);
+            if (atual === abertura) elementos.conteudo.hidden = false;
         } catch (erro) {
-            mostrarErroGeral(erro.message || 'Não foi possível carregar a demanda.');
+            if (atual === abertura) mostrarErroGeral(erro.message || 'Não foi possível carregar a demanda.');
         } finally {
-            elementos.carregando.hidden = true;
+            if (atual === abertura) elementos.carregando.hidden = true;
         }
     }
 
@@ -258,6 +371,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Atualiza os dados e o histórico depois de mudar o status.
             await Promise.all([carregarDemanda(demandaAtual.id), carregarHistorico(demandaAtual.id)]);
+            avisarListagem();
         } catch (erro) {
             mostrarErro(campoNovoStatus, erroStatus, erro.message || 'Não foi possível alterar o status.');
         } finally {
@@ -310,18 +424,25 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    modal.addEventListener('close', function () {
-        window.location.href = PAGINA_LISTAGEM;
+    permissaoGestor.then(function (permitido) {
+        elementos.editar.hidden = !permitido;
     });
 
-    document.getElementById('fechar-modal-detalhes').addEventListener('click', function () {
-        modal.close();
-    });
-
-    modal.addEventListener('click', function (evento) {
-        if (evento.target === modal) modal.close();
-    });
-
-    abrirDetalhes(new URLSearchParams(window.location.search).get('id'));
+    if (modal) {
+        document.getElementById('fechar-modal-detalhes').addEventListener('click', () => modal.close());
+        modal.addEventListener('click', function (evento) {
+            if (evento.target === modal) modal.close();
+        });
+        // Na listagem, "Editar" abre o formulário sem sair da tela.
+        elementos.editar.addEventListener('click', function (evento) {
+            if (!demandaAtual || !window.abrirEdicaoDemanda) return;
+            evento.preventDefault();
+            modal.close();
+            window.abrirEdicaoDemanda(demandaAtual.id);
+        });
+        window.abrirDetalhes = abrirDetalhes;
+    } else {
+        abrirDetalhes(new URLSearchParams(window.location.search).get('id'));
+    }
 
 });

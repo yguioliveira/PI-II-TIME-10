@@ -21,7 +21,8 @@ async function mostrarContaNoMenu() {
     }
 }
 
-const permissaoGestor = mostrarContaNoMenu()
+const contaAtual = mostrarContaNoMenu();
+const permissaoGestor = contaAtual
     .then((usuario) => ["Administrador", "Líder de Projeto"].includes(usuario?.perfil));
 
 permissaoGestor.then((permitido) => {
@@ -41,6 +42,37 @@ function avisoDeAtraso(demanda) {
     const hoje = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date());
     const pendente = ["Aberta", "Em andamento", "Em revisão"].includes(demanda.status);
     return pendente && demanda.prazoFinalizacao && demanda.prazoFinalizacao < hoje ? " · Atrasada" : "";
+}
+
+// Etiqueta colorida de status ou prioridade (as cores ficam em interface.css).
+function criarEtiqueta(valor) {
+    const etiqueta = document.createElement("span");
+    etiqueta.className = "etiqueta etiqueta-" + String(valor)
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "-");
+    etiqueta.textContent = valor;
+    return etiqueta;
+}
+
+// Célula com rótulo, usado quando a tabela vira cartões em telas estreitas.
+function criarCelula(linha, conteudo, rotulo) {
+    const celula = document.createElement("td");
+    celula.dataset.rotulo = rotulo;
+    celula.append(conteudo instanceof Node ? conteudo : String(conteudo || "—"));
+    linha.append(celula);
+    return celula;
+}
+
+// Data do prazo com o aviso de atraso em uma segunda linha.
+function criarPrazo(texto, demanda) {
+    const prazo = document.createElement("span");
+    prazo.append(texto);
+    if (avisoDeAtraso(demanda)) {
+        const atraso = document.createElement("span");
+        atraso.className = "atraso";
+        atraso.textContent = "Atrasada";
+        prazo.append(atraso);
+    }
+    return prazo;
 }
 
 const avisoUrl = new URL(window.location.href);
