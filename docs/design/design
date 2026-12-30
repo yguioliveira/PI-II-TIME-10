@@ -27,17 +27,17 @@ As cores abaixo representam a paleta atual do projeto. Elas estão centralizadas
 | Uso principal | Variável | Cor |
 | --- | --- | --- |
 | Preto para sombras | `--cor-preta` | `#000000` |
-| Fundo da página | `--cor-fundo` | `#111827` |
-| Superfícies e cards | `--cor-superficie` | `#1F2937` |
-| Superfície em interação | `--cor-superficie-hover` | `#243044` |
+| Fundo da página | `--cor-fundo` | `#0F1726` |
+| Superfícies e cards | `--cor-superficie` | `#182435` |
+| Superfície em interação | `--cor-superficie-hover` | `#213149` |
 | Azul principal | `--cor-azul-principal` | `#2563EB` |
 | Azul de interação | `--cor-azul-hover` | `#1D4ED8` |
-| Azul claro | `--cor-azul-claro` | `#60A5FA` |
-| Bordas | `--cor-borda` | `#374151` |
+| Azul claro | `--cor-azul-claro` | `#93C5FD` |
+| Bordas | `--cor-borda` | `#34455D` |
 | Texto principal | `--cor-texto` | `#F9FAFB` |
-| Texto secundário | `--cor-texto-secundario` | `#9CA3AF` |
-| Texto suave | `--cor-texto-suave` | `#D1D5DB` |
-| Botão de saída | `--cor-sair` | `#DC2626` |
+| Texto secundário | `--cor-texto-secundario` | `#AEBCD0` |
+| Texto suave | `--cor-texto-suave` | `#D7E2F0` |
+| Botão de saída | `--cor-sair` | `#991B1B` |
 | Ação de cancelamento | `--cor-cancelar` | `#991B1B` |
 | Cancelamento em interação | `--cor-cancelar-hover` | `#B91C1C` |
 | Vermelho escuro | `--cor-vermelho-escuro` | `#7F1D1D` |
@@ -63,10 +63,7 @@ Todas as páginas HTML carregam `variaveis.css` antes da folha de estilo especí
 
 ## 4. Tipografia
 
-Os arquivos CSS atuais definem as famílias tipográficas utilizadas pela interface:
-
-- `Arial, Helvetica, sans-serif`
-- `Arial, sans-serif`
+O tema comum (`interface.css`) usa a fonte do sistema (`system-ui`, `Segoe UI`, `sans-serif`).
 
 A tipografia deverá permanecer consistente entre as telas, utilizando hierarquia visual por meio de tamanho, peso e espaçamento.
 
@@ -105,14 +102,14 @@ Novas áreas adicionadas ao sistema deverão seguir o mesmo padrão visual do me
 
 ## 7. Dashboard e Cards
 
-O Dashboard utiliza blocos visuais para apresentar informações resumidas sobre as demandas.
+O Dashboard apresenta os indicadores em gráficos (`graficos.js`, sem bibliotecas externas):
 
-Os cards devem ser utilizados para:
+- Rosca de status, com o total no centro;
+- Barra de prazos das demandas em aberto;
+- Colunas por prioridade;
+- Barras por tipo e por projeto, estas divididas por status.
 
-- Indicadores numéricos;
-- Resumos de status;
-- Prioridades;
-- Informações relevantes para acompanhamento das demandas.
+Cada gráfico mostra os valores também em texto. As cores dos gráficos ficam em `interface.css`, e o status nunca é identificado só pela cor.
 
 Os novos cards deverão preservar:
 
@@ -230,17 +227,7 @@ Os elementos principais são:
 
 Os arquivos CSS atuais utilizam valores de `border-radius` e `box-shadow` para definir a aparência de componentes.
 
-### Border radius identificados
-
-- `10px`
-- `5px`
-- `6px`
-- `8px`
-
-### Sombras identificadas
-
-- `0 5px 10px #000000`
-- `0 5px 15px #000000`
+Os raios e as sombras comuns são as variáveis de `variaveis.css` (`--arredondamento-*` e `--sombra-*`).
 
 Esses padrões deverão ser reutilizados nos novos componentes para manter consistência visual.
 
@@ -264,7 +251,7 @@ A responsividade deverá ser considerada desde a criação do componente, e não
 
 ## 16. Organização dos Arquivos de Estilo
 
-Na versão atual, cada tela possui seu arquivo CSS correspondente.
+Cada tela possui seu arquivo CSS, e `interface.css` reúne o tema comum (menu, cartões, gráficos, tabelas, etiquetas e diálogos).
 
 Exemplo:
 
@@ -275,6 +262,7 @@ frontend/
 │   ├── dashboard.css
 │   ├── detalhes-demanda.css
 │   ├── edicao-demanda.css
+│   ├── interface.css
 │   ├── listagem-demandas.css
 │   ├── login.css
 │   └── variaveis.css

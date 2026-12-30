@@ -8,6 +8,7 @@ const campoBusca = document.querySelector("#busca");
 const campoStatus = document.querySelector("#status");
 const campoPrioridade = document.querySelector("#prioridade");
 const campoTipo = document.querySelector("#tipo");
+const campoProjeto = document.querySelector("#projeto");
 const campoOrdenarPor = document.querySelector("#ordenar-por");
 const campoDirecaoOrdenacao = document.querySelector("#direcao-ordenacao");
 const formularioFiltros = campoBusca.closest("form");
@@ -18,6 +19,13 @@ let consultaAtual;
 
 formularioFiltros.addEventListener("submit", (event) => event.preventDefault());
 
+// Os gráficos do dashboard abrem a listagem já filtrada pelo endereço.
+const filtrosDoEndereco = new URLSearchParams(window.location.search);
+[[campoStatus, "status"], [campoPrioridade, "prioridade"], [campoTipo, "tipo"]].forEach(([campo, nome]) => {
+    const valor = filtrosDoEndereco.get(nome);
+    if ([...campo.options].some((opcao) => opcao.value === valor)) campo.value = valor;
+});
+
 // Atualiza os cartões com totais calculados a partir da lista completa.
 function atualizarResumo(demandas) {
     // O resumo recebe a lista completa, sem os filtros aplicados à tabela.
@@ -25,13 +33,6 @@ function atualizarResumo(demandas) {
     document.querySelector("#total-abertas").textContent = demandas.filter((item) => item.status === "Aberta").length;
     document.querySelector("#total-andamento").textContent = demandas.filter((item) => item.status === "Em andamento").length;
     document.querySelector("#total-criticas").textContent = demandas.filter((item) => item.prioridade === "Crítica").length;
-}
-
-// Cria uma célula de tabela e define o texto exibido nela.
-function adicionarCelula(linha, texto) {
-    const celula = document.createElement("td");
-    celula.textContent = texto || "—";
-    linha.append(celula);
 }
 
 // Converte uma data ISO para o formato dia/mês/ano usado na tabela.
@@ -44,12 +45,16 @@ function formatarData(valor) {
     return `${dia}/${mes}/${ano}`;
 }
 
-// Monta um link para detalhes usando o caminho da tela e o ID da demanda.
-function criarLink(texto, arquivo, id) {
+// Abre os detalhes sobre a listagem, mantendo os filtros; o link continua valendo em nova aba.
+function criarLinkDetalhes(texto, id) {
     const link = document.createElement("a");
-    link.className = "acao";
     link.textContent = texto;
-    link.href = `${arquivo}?id=${encodeURIComponent(id)}`;
+    link.href = `detalhes-demanda.html?id=${encodeURIComponent(id)}`;
+    link.addEventListener("click", (evento) => {
+        if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey || !window.abrirDetalhes) return;
+        evento.preventDefault();
+        window.abrirDetalhes(id);
+    });
     return link;
 }
 
@@ -69,22 +74,23 @@ function renderizarDemandas(demandas, podeEditar) {
     corpoTabela.replaceChildren();
     demandas.forEach((demanda) => {
         const linha = document.createElement("tr");
-        adicionarCelula(linha, demanda.id);
-        adicionarCelula(linha, demanda.titulo);
-        adicionarCelula(linha, demanda.projeto);
-        adicionarCelula(linha, demanda.tipo);
-        adicionarCelula(linha, demanda.prioridade);
-        adicionarCelula(linha, demanda.responsavel);
-        adicionarCelula(linha, demanda.status);
-        adicionarCelula(linha, formatarData(demanda.dataCriacao));
-        adicionarCelula(linha, formatarData(demanda.prazoFinalizacao) + avisoDeAtraso(demanda));
+        criarCelula(linha, demanda.id, "ID");
+        criarCelula(linha, criarLinkDetalhes(demanda.titulo, demanda.id), "Título");
+        criarCelula(linha, demanda.projeto, "Projeto");
+        criarCelula(linha, demanda.tipo, "Tipo");
+        criarCelula(linha, criarEtiqueta(demanda.prioridade), "Prioridade");
+        criarCelula(linha, demanda.responsavel, "Responsável");
+        criarCelula(linha, criarEtiqueta(demanda.status), "Status");
+        criarCelula(linha, formatarData(demanda.dataCriacao), "Criada em").className = "nowrap";
+        criarCelula(linha, criarPrazo(formatarData(demanda.prazoFinalizacao), demanda), "Prazo").className = "nowrap";
 
+        const grupo = document.createElement("div");
+        grupo.className = "acoes-tabela";
+        grupo.append(criarLinkDetalhes("Detalhes", demanda.id));
+        if (podeEditar) grupo.append(criarBotaoEditar(demanda.id));
         const acoes = document.createElement("td");
-        acoes.append(criarLink("Detalhes", "detalhes-demanda.html", demanda.id));
-        if (podeEditar) {
-            acoes.append(document.createTextNode(" "));
-            acoes.append(criarBotaoEditar(demanda.id));
-        }
+        acoes.dataset.rotulo = "Ações";
+        acoes.append(grupo);
         linha.append(acoes);
         corpoTabela.append(linha);
     });
@@ -108,6 +114,7 @@ async function carregarDemandas() {
     if (campoStatus.value !== "Todos") parametros.set("status", campoStatus.value);
     if (campoPrioridade.value !== "Todas") parametros.set("prioridade", campoPrioridade.value);
     if (campoTipo.value !== "Todos") parametros.set("tipo", campoTipo.value);
+    if (campoProjeto.value) parametros.set("projeto", campoProjeto.value);
     // A ordenação envia o campo e a direção escolhidos para o servidor,
     // que ordena os resultados no banco antes de responder.
     if (campoOrdenarPor.value) {
@@ -153,6 +160,24 @@ campoBusca.addEventListener("input", () => {
 campoStatus.addEventListener("change", carregarDemandas);
 campoPrioridade.addEventListener("change", carregarDemandas);
 campoTipo.addEventListener("change", carregarDemandas);
+campoProjeto.addEventListener("change", carregarDemandas);
+document.querySelector("#limpar-filtros").addEventListener("click", () => {
+    formularioFiltros.reset();
+    carregarDemandas();
+});
+
+// O filtro de projeto mostra somente os projetos que a conta pode ver.
+fetch("/projetos")
+    .then((resposta) => resposta.ok ? resposta.json() : [])
+    .then((projetos) => {
+        projetos.forEach((projeto) => campoProjeto.add(new Option(projeto.nome, projeto.nome)));
+        const escolhido = filtrosDoEndereco.get("projeto");
+        if (escolhido && projetos.some((projeto) => projeto.nome === escolhido)) {
+            campoProjeto.value = escolhido;
+            carregarDemandas();
+        }
+    })
+    .catch(() => {});
 campoOrdenarPor.addEventListener("change", carregarDemandas);
 campoDirecaoOrdenacao.addEventListener("change", carregarDemandas);
 window.addEventListener("demandas:atualizar", carregarDemandas);

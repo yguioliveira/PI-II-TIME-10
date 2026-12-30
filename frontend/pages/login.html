@@ -10,21 +10,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerenciador de Demandas - Login</title>
+    <title>Entrar | Demandas</title>
     <link rel="stylesheet" href="../css/variaveis.css">
     <link rel="stylesheet" href="../css/login.css">
 </head>
 
-<body>
+<body class="pagina-login">
 
-    <div id="sistema">
-        <h1 id="titulo-sistema">Gerenciador de Demandas</h1>
-        <p>Acompanhamento de demandas de desenvolvimento</p>
-    </div>
+    <main class="acesso">
 
-    <div class="caixa-login">
+    <section id="sistema" aria-labelledby="titulo-sistema">
+        <div class="marca-login">Demandas</div>
+        <h1 id="titulo-sistema">Acompanhe o trabalho da sua equipe</h1>
+        <p>Organize demandas, acompanhe prazos e consulte o histórico de cada mudança.</p>
+        <ol class="fluxo-login" aria-label="Etapas de uma demanda">
+            <li>Aberta</li>
+            <li>Em andamento</li>
+            <li>Em revisão</li>
+            <li>Concluída</li>
+        </ol>
+    </section>
 
-        <h2 class="titulo-login">Login</h2>
+    <section class="caixa-login" aria-labelledby="titulo-login">
+
+        <h2 class="titulo-login" id="titulo-login">Entrar na sua conta</h2>
 
         <!-- O JavaScript valida os campos e exibe as mensagens junto a cada entrada. -->
         <form class="formulario-login" id="formulario-login" novalidate>
@@ -35,7 +44,8 @@
                 <input
                     type="email"
                     id="usuario"
-                    placeholder="Digite seu e-mail"
+                    autocomplete="username"
+                    placeholder="nome@exemplo.com"
                 >
                 <span class="erro" id="erro-usuario"></span>
             </div>
@@ -43,13 +53,17 @@
             <div class="campo">
                 <label for="senha">Senha</label>
 
-                <input
-                    type="password"
-                    id="senha"
-                    placeholder="Digite sua senha"
-                >
+                <div class="entrada-senha">
+                    <input
+                        type="password"
+                        id="senha"
+                        autocomplete="current-password"
+                        placeholder="Digite sua senha"
+                    >
+                    <button type="button" id="alternar-senha" aria-controls="senha">Mostrar</button>
+                </div>
                 <span class="erro" id="erro-senha"></span>
-                <ul class="requisitos-senha" id="requisitos-senha">
+                <ul class="requisitos-senha" id="requisitos-senha" hidden>
                     <li id="req-tamanho">Mínimo de 8 caracteres</li>
                     <li id="req-maiuscula">Pelo menos 1 letra maiúscula</li>
                     <li id="req-minuscula">Pelo menos 1 letra minúscula</li>
@@ -58,7 +72,7 @@
                 </ul>
             </div>
 
-            <span class="erro erro-geral" id="erro-geral"></span>
+            <span class="erro erro-geral" id="erro-geral" role="alert"></span>
 
             <button type="submit" id="btn-entrar" class="botao">
                 Entrar
@@ -66,7 +80,9 @@
 
         </form>
 
-    </div>
+    </section>
+
+    </main>
 
     <script src="../js/login.js"></script>
 

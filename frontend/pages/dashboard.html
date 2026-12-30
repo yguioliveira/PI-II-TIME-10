@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="../css/menu-conta.css">
     <script src="../js/menu-conta.js" defer></script>
     <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/interface.css">
 </head>
 
 <body>
@@ -23,7 +24,7 @@
 
         <nav class="menu" aria-label="Menu principal">
 
-            <h3>MENU</h3>
+            <h3>Demandas</h3>
 
             <a href="dashboard.html" class="selecionado" aria-current="page">Dashboard</a>
             <a href="listagem-demandas.html">Demandas</a>
@@ -42,11 +43,11 @@
 
         <main>
 
-            <div class="cabecalho-dashboard">
+            <div class="cabecalho-dashboard cabecalho-pagina">
                 <div>
-                    <h2>Dashboard</h2>
+                    <h2>Visão geral</h2>
                     <p class="subtitulo">
-                        Visão geral das demandas de desenvolvimento
+                        Acompanhe o andamento e os próximos prazos dos projetos.
                     </p>
                 </div>
 
@@ -61,62 +62,44 @@
 
             <p class="erro-dashboard" id="erro-dashboard" role="alert" hidden></p>
 
-            <!-- O JavaScript preenche os cards com os totais da conta logada. -->
-            <section class="cards" aria-label="Resumo das demandas">
-
-                <article class="card">
-                    <p>Total de Demandas</p>
-                    <h3 id="total-demandas">-</h3>
-                    <p id="percentual-total">Aguardando dados</p>
-                </article>
-
-                <article class="card">
-                    <p>Abertas</p>
-                    <h3 id="demandas-abertas">-</h3>
-                    <p id="percentual-abertas">Aguardando dados</p>
-                </article>
-
-                <article class="card">
-                    <p>Em Andamento</p>
-                    <h3 id="demandas-andamento">-</h3>
-                    <p id="percentual-andamento">Aguardando dados</p>
-                </article>
-
-                <article class="card">
-                    <p>Em Revisão</p>
-                    <h3 id="demandas-revisao">-</h3>
-                    <p id="percentual-revisao">Aguardando dados</p>
-                </article>
-
-                <article class="card">
-                    <p>Concluídas</p>
-                    <h3 id="demandas-concluidas">-</h3>
-                    <p id="percentual-concluidas">Aguardando dados</p>
-                </article>
-
-                <article class="card">
-                    <p>Canceladas</p>
-                    <h3 id="demandas-canceladas">-</h3>
-                    <p id="percentual-canceladas">Aguardando dados</p>
-                </article>
-
-            </section>
-
-            <section class="blocos" aria-label="Indicadores detalhados">
+            <!-- O JavaScript desenha os gráficos com os dados visíveis à conta logada. -->
+            <section class="graficos" aria-label="Indicadores das demandas">
 
                 <article class="bloco">
-                    <h3>Demandas por Status</h3>
-                    <ul class="lista-indicadores" id="lista-status"></ul>
+                    <h3>Demandas por status</h3>
+                    <div class="grafico-status" id="grafico-status"></div>
                 </article>
 
                 <article class="bloco">
-                    <h3>Demandas por Prioridade</h3>
-                    <ul class="lista-indicadores" id="lista-prioridades"></ul>
+                    <h3>Prazos das demandas em aberto</h3>
+                    <div id="grafico-prazos"></div>
                 </article>
 
                 <article class="bloco">
-                    <h3>Demandas por Tipo</h3>
-                    <ul class="lista-indicadores" id="lista-tipos"></ul>
+                    <h3>Demandas por prioridade</h3>
+                    <ul class="colunas" id="lista-prioridades"></ul>
+                </article>
+
+                <article class="bloco">
+                    <h3>Demandas por tipo</h3>
+                    <ul class="barras barras-tipo" id="lista-tipos"></ul>
+                </article>
+
+                <article class="bloco">
+                    <h3>Demandas por projeto</h3>
+                    <ul class="barras" id="lista-projetos"></ul>
+                    <ul class="chaves" aria-hidden="true">
+                        <li><i class="marca cor-aberta"></i>Aberta</li>
+                        <li><i class="marca cor-em-andamento"></i>Em andamento</li>
+                        <li><i class="marca cor-em-revisao"></i>Em revisão</li>
+                        <li><i class="marca cor-concluida"></i>Concluída</li>
+                        <li><i class="marca cor-cancelada"></i>Cancelada</li>
+                    </ul>
+                </article>
+
+                <article class="bloco" id="painel-usuarios" hidden>
+                    <h3>Usuários cadastrados</h3>
+                    <ul class="lista-simples" id="lista-usuarios"></ul>
                 </article>
 
             </section>
@@ -124,7 +107,7 @@
             <!-- A tabela inclui críticas em aberto mesmo sem prazo. -->
             <section class="recentes">
 
-                <h3>Demandas Críticas em Aberto</h3>
+                <h3>Demandas críticas em aberto</h3>
 
                 <div class="tabela-responsiva">
                     <table>
@@ -148,7 +131,7 @@
             <!-- Mostra demandas em aberto com prazo de hoje até daqui a 7 dias, inclusive. -->
             <section class="recentes">
 
-                <h3>Demandas Próximas do Prazo</h3>
+                <h3>Demandas próximas do prazo</h3>
 
                 <div class="tabela-responsiva">
                     <table>
@@ -171,7 +154,7 @@
 
             <section class="recentes">
 
-                <h3>Demandas Atrasadas</h3>
+                <h3>Demandas atrasadas</h3>
 
                 <div class="tabela-responsiva">
                     <table>
@@ -192,10 +175,32 @@
 
             </section>
 
+            <section class="recentes">
+                <h3>Demandas recentes</h3>
+                <div class="tabela-responsiva">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Título</th>
+                                <th>Projeto</th>
+                                <th>Tipo</th>
+                                <th>Prioridade</th>
+                                <th>Responsável</th>
+                                <th>Status</th>
+                                <th>Atualizada em</th>
+                            </tr>
+                        </thead>
+                        <tbody id="demandas-recentes"></tbody>
+                    </table>
+                </div>
+            </section>
+
         </main>
 
     </div>
 
+    <script src="../js/graficos.js" defer></script>
     <script src="../js/dashboard.js" defer></script>
 
 </body>

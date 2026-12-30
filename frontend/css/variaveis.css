@@ -6,31 +6,32 @@
 */
 
 :root {
+    color-scheme: dark;
     --cor-preta: #000000;
-    --cor-fundo: #111827;
+    --cor-fundo: #0F1726;
     --cor-azul-hover: #1D4ED8;
-    --cor-superficie: #1F2937;
-    --cor-superficie-hover: #243044;
+    --cor-superficie: #182435;
+    --cor-superficie-hover: #213149;
     --cor-azul-principal: #2563EB;
-    --cor-borda: #374151;
-    --cor-azul-claro: #60A5FA;
+    --cor-borda: #34455D;
+    --cor-azul-claro: #93C5FD;
     --cor-vermelho-escuro: #7F1D1D;
     --cor-cancelar: #991B1B;
-    --cor-texto-secundario: #9CA3AF;
+    --cor-texto-secundario: #AEBCD0;
     --cor-cancelar-hover: #B91C1C;
-    --cor-texto-suave: #D1D5DB;
-    --cor-sair: #DC2626;
+    --cor-texto-suave: #D7E2F0;
+    --cor-sair: #991B1B;
     --cor-alerta: #F59E0B;
     --cor-texto: #F9FAFB;
     --cor-aviso: #FDE68A;
     --cor-erro: #FCA5A5;
 
-    --sombra-media: 0 5px 10px var(--cor-preta);
-    --sombra-grande: 0 5px 15px var(--cor-preta);
+    --sombra-media: 0 3px 12px rgb(0 0 0 / 18%);
+    --sombra-grande: 0 6px 20px rgb(0 0 0 / 18%);
 
-    --arredondamento-pequeno: 5px;
-    --arredondamento-medio: 6px;
-    --arredondamento-grande: 8px;
+    --arredondamento-pequeno: 8px;
+    --arredondamento-medio: 9px;
+    --arredondamento-grande: 14px;
     --arredondamento-login: 10px;
 
     --menu-largura: 220px;

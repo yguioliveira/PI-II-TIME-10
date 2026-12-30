@@ -6,32 +6,8 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    const camposStatus = {
-        "Aberta": {
-            quantidade: document.getElementById('demandas-abertas'),
-            percentual: document.getElementById('percentual-abertas')
-        },
-        "Em andamento": {
-            quantidade: document.getElementById('demandas-andamento'),
-            percentual: document.getElementById('percentual-andamento')
-        },
-        "Em revisão": {
-            quantidade: document.getElementById('demandas-revisao'),
-            percentual: document.getElementById('percentual-revisao')
-        },
-        "Concluída": {
-            quantidade: document.getElementById('demandas-concluidas'),
-            percentual: document.getElementById('percentual-concluidas')
-        },
-        "Cancelada": {
-            quantidade: document.getElementById('demandas-canceladas'),
-            percentual: document.getElementById('percentual-canceladas')
-        }
-    };
-
-    const campoTotal = document.getElementById('total-demandas');
-    const campoPercentualTotal = document.getElementById('percentual-total');
-    const listaStatus = document.getElementById('lista-status');
+    const graficoStatus = document.getElementById('grafico-status');
+    const graficoDePrazos = document.getElementById('grafico-prazos');
     const listaPrioridades = document.getElementById('lista-prioridades');
     const listaTipos = document.getElementById('lista-tipos');
     const tabelaCriticas = document.getElementById('demandas-criticas');
@@ -59,28 +35,10 @@ document.addEventListener('DOMContentLoaded', function () {
             : 0;
     }
 
-    // Calcula o percentual sobre todas as demandas visíveis à conta.
-    function calcularPercentual(quantidade, total) {
-        if (total === 0) {
-            return '0% do total';
-        }
-
-        return `${Math.round((quantidade / total) * 100)}% do total`;
-    }
-
-    function preencherLista(lista, indicadores, categorias) {
-        lista.replaceChildren();
-
-        categorias.forEach(function (categoria) {
-            const item = document.createElement('li');
-            const nome = document.createElement('span');
-            const quantidade = document.createElement('strong');
-
-            nome.textContent = categoria;
-            quantidade.textContent = String(obterQuantidade(indicadores, categoria));
-
-            item.append(nome, quantidade);
-            lista.appendChild(item);
+    // Junta cada categoria à quantidade recebida, incluindo as zeradas.
+    function itensDe(indicadores, categorias) {
+        return categorias.map(function (categoria) {
+            return { nome: categoria, valor: obterQuantidade(indicadores, categoria) };
         });
     }
 
@@ -100,10 +58,11 @@ document.addEventListener('DOMContentLoaded', function () {
         }).format(data);
     }
 
-    function adicionarCelula(linha, valor) {
-        const celula = document.createElement('td');
-        celula.textContent = String(valor);
-        linha.appendChild(celula);
+    function criarLinkDemanda(demanda) {
+        const link = document.createElement('a');
+        link.href = `detalhes-demanda.html?id=${encodeURIComponent(demanda.id)}`;
+        link.textContent = demanda.titulo || 'Sem título';
+        return link;
     }
 
     // Monta as tabelas com as demandas já filtradas pelo servidor.
@@ -125,12 +84,12 @@ document.addEventListener('DOMContentLoaded', function () {
         demandas.forEach(function (demanda) {
             const linha = document.createElement('tr');
 
-            adicionarCelula(linha, demanda.id);
-            adicionarCelula(linha, demanda.titulo || 'Sem título');
-            adicionarCelula(linha, demanda.projeto || 'Não informado');
-            adicionarCelula(linha, demanda.prioridade || 'Não informada');
-            adicionarCelula(linha, demanda.status || 'Não informado');
-            adicionarCelula(linha, formatarPrazo(demanda.prazoFinalizacao) + avisoDeAtraso(demanda));
+            criarCelula(linha, demanda.id, 'ID');
+            criarCelula(linha, criarLinkDemanda(demanda), 'Título');
+            criarCelula(linha, demanda.projeto || 'Não informado', 'Projeto');
+            criarCelula(linha, criarEtiqueta(demanda.prioridade || 'Não informada'), 'Prioridade');
+            criarCelula(linha, criarEtiqueta(demanda.status || 'Não informado'), 'Status');
+            criarCelula(linha, criarPrazo(formatarPrazo(demanda.prazoFinalizacao), demanda), 'Prazo').className = 'nowrap';
 
             tabela.appendChild(linha);
         });
@@ -143,20 +102,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const total = obterQuantidade({ total: dados.totalDemandas }, 'total');
 
-        campoTotal.textContent = String(total);
-        campoPercentualTotal.textContent = total === 0 ? '0% do total' : '100% do total';
-
-        STATUS.forEach(function (status) {
-            const quantidade = obterQuantidade(dados.quantidadePorStatus, status);
-            const campo = camposStatus[status];
-
-            campo.quantidade.textContent = String(quantidade);
-            campo.percentual.textContent = calcularPercentual(quantidade, total);
-        });
-
-        preencherLista(listaStatus, dados.quantidadePorStatus, STATUS);
-        preencherLista(listaPrioridades, dados.quantidadePorPrioridade, PRIORIDADES);
-        preencherLista(listaTipos, dados.quantidadePorTipo, TIPOS);
+        graficoRosca(graficoStatus, itensDe(dados.quantidadePorStatus, STATUS), total, 'status');
+        graficoPrazos(graficoDePrazos, dados);
+        graficoColunas(listaPrioridades, itensDe(dados.quantidadePorPrioridade, PRIORIDADES), total, 'prioridade');
+        graficoBarras(listaTipos, itensDe(dados.quantidadePorTipo, TIPOS), 'tipo');
         preencherTabela(
             tabelaCriticas,
             dados.demandasCriticasEmAberto,
@@ -171,7 +120,81 @@ document.addEventListener('DOMContentLoaded', function () {
         );
     }
 
+    // Projetos, usuários e demandas recentes usam as rotas já existentes, com o mesmo controle de acesso.
+    async function lerJson(rota) {
+        const resposta = await fetch(rota, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+        if (!resposta.ok) throw new Error('falha');
+        return resposta.json();
+    }
+
+    function preencherNomes(id, itens, vazio, formatar) {
+        const lista = document.getElementById(id);
+        lista.replaceChildren(...(itens.length ? itens.map(formatar) : [vazio]).map(function (texto) {
+            const item = document.createElement('li');
+            item.textContent = texto;
+            return item;
+        }));
+    }
+
+    function preencherRecentes(demandas) {
+        const tabela = document.getElementById('demandas-recentes');
+        tabela.replaceChildren();
+        demandas.slice(0, 8).forEach(function (demanda) {
+            const linha = document.createElement('tr');
+            criarCelula(linha, demanda.id, 'ID');
+            criarCelula(linha, criarLinkDemanda(demanda), 'Título');
+            criarCelula(linha, demanda.projeto, 'Projeto');
+            criarCelula(linha, demanda.tipo, 'Tipo');
+            criarCelula(linha, criarEtiqueta(demanda.prioridade), 'Prioridade');
+            criarCelula(linha, demanda.responsavel, 'Responsável');
+            criarCelula(linha, criarEtiqueta(demanda.status), 'Status');
+            criarCelula(linha, formatarPrazo(String(demanda.dataAtualizacao || '').slice(0, 10)), 'Atualizada em').className = 'nowrap';
+            tabela.appendChild(linha);
+        });
+        if (!demandas.length) {
+            const linha = document.createElement('tr');
+            const celula = document.createElement('td');
+            celula.colSpan = 8;
+            celula.className = 'mensagem-vazia';
+            celula.textContent = 'Nenhuma demanda cadastrada.';
+            linha.appendChild(celula);
+            tabela.appendChild(linha);
+        }
+    }
+
+    async function carregarComplementos() {
+        try {
+            const conta = await contaAtual;
+            const administrador = conta?.perfil === 'Administrador';
+            const [projetos, demandas, usuarios] = await Promise.all([
+                lerJson('/projetos'),
+                lerJson('/demandas?ordenarPor=dataCriacao&direcao=desc'),
+                administrador ? lerJson('/usuarios') : []
+            ]);
+            // Uma barra por projeto, dividida pelo status das demandas.
+            graficoBarras(document.getElementById('lista-projetos'), projetos.map(function (projeto) {
+                const doProjeto = demandas.filter(demanda => demanda.projeto === projeto.nome);
+                return {
+                    nome: projeto.nome,
+                    valor: doProjeto.length,
+                    partes: STATUS.map(status => ({
+                        nome: status,
+                        valor: doProjeto.filter(demanda => demanda.status === status).length,
+                        classe: `cor-${classeDe(status)}`
+                    }))
+                };
+            }), 'projeto', 'Nenhum projeto disponível.');
+            preencherRecentes(demandas);
+            document.getElementById('painel-usuarios').hidden = !administrador;
+            preencherNomes('lista-usuarios', usuarios, 'Nenhum usuário cadastrado.',
+                usuario => `${usuario.nome} · ${usuario.email}`);
+        } catch {
+            graficoBarras(document.getElementById('lista-projetos'), [], 'projeto', 'Não foi possível carregar os projetos.');
+        }
+    }
+
     async function carregarDashboard() {
+        carregarComplementos();
         botaoAtualizar.disabled = true;
         estadoCarregamento.textContent = 'Carregando indicadores...';
         erroDashboard.textContent = '';

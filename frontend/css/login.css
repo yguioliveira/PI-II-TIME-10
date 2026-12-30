@@ -2,139 +2,211 @@
     Autor: Guilherme Oliveira
     Projeto: Sistema de Acompanhamento de Demandas
     Arquivo: login.css
+    Visual desenvolvido por Guilherme Lima de Oliveira com assistência do Codex.
 */
 
-body {
-    margin: 0;
-    padding: 20px;
-    background-color: var(--cor-fundo);
-    color: var(--cor-texto);
-    font-family: Arial, sans-serif;
-}
-
-#sistema {
-    background-color: var(--cor-azul-hover);
-    color: var(--cor-texto);
-    width: 90%;
-    margin: 20px auto 30px auto;
-    padding: 30px;
-    text-align: center;
-    border-radius: var(--arredondamento-login);
+*, *::before, *::after {
     box-sizing: border-box;
 }
 
+body {
+    margin: 0;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.pagina-login {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 20px;
+}
+
+.acesso {
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+    width: min(100%, 1000px);
+    overflow: hidden;
+    border: 1px solid var(--cor-borda);
+    border-radius: 22px;
+    background: var(--cor-superficie);
+    box-shadow: 0 20px 72px rgb(0 0 0 / 28%);
+}
+
+#sistema,
+.caixa-login {
+    min-width: 0;
+    padding: clamp(22px, 5vw, 60px);
+}
+
+#sistema {
+    color: #f5f9ff;
+    background: radial-gradient(ellipse at 100% 10%, #244b84, transparent 70%), #14253f;
+}
+
+.marca-login {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    margin-bottom: clamp(16px, 4vw, 48px);
+}
+
+.marca-login::before {
+    content: "";
+    width: 25px;
+    height: 25px;
+    border-radius: 8px 8px 8px 2px;
+    background: linear-gradient(135deg, #93c5fd 0 49%, #3b82f6 50% 100%);
+}
+
 #titulo-sistema {
-    font-size: 28px;
-    margin: 0 0 10px 0;
+    margin: 0 0 16px;
+    font-size: clamp(1.8rem, 4vw, 3.4rem);
+    line-height: 1.06;
+    letter-spacing: -.055em;
 }
 
 #sistema p {
     margin: 0;
+    max-width: 32ch;
+    color: #cbdcf3;
+    line-height: 1.55;
+}
+
+.fluxo-login {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    margin: 26px 0 0;
+    padding: 0;
+}
+
+.fluxo-login li {
+    border: 1px solid #476892;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: .75rem;
 }
 
 .caixa-login {
-    background-color: var(--cor-superficie);
-    width: 70%;
-    margin: 0 auto;
-    padding: 30px;
-    border: 1px solid var(--cor-borda);
-    border-radius: var(--arredondamento-login);
-    box-sizing: border-box;
+    align-self: center;
 }
 
 .titulo-login {
-    color: var(--cor-azul-principal);
-    font-size: 24px;
-    text-align: center;
-    margin: 0 0 30px 0;
+    margin: 0 0 24px;
+    font-size: 1.4rem;
+    letter-spacing: -.035em;
 }
 
 .formulario-login {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 12px;
 }
 
 .campo {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
 }
 
 .campo label {
-    color: var(--cor-texto);
-    font-weight: bold;
+    font-weight: 650;
+    font-size: .9rem;
 }
 
 .campo input {
-    background-color: var(--cor-fundo);
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
     color: var(--cor-texto);
-    padding: 12px;
+    background: var(--cor-fundo);
     border: 1px solid var(--cor-borda);
-    border-radius: var(--arredondamento-medio);
-    box-sizing: border-box;
+    border-radius: 8px;
+    font: inherit;
 }
 
 .campo input::placeholder {
     color: var(--cor-texto-secundario);
 }
 
-.botao {
-    display: block;
-    width: 100%;
-    background-color: var(--cor-azul-principal);
+.campo input.invalido {
+    border-color: var(--cor-erro);
+}
+
+.campo input.valido {
+    border-color: var(--cor-azul-claro);
+}
+
+.entrada-senha {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+}
+
+.entrada-senha button {
+    padding: 0 12px;
     color: var(--cor-texto);
-    padding: 12px;
-    text-align: center;
-    text-decoration: none;
-    font-weight: bold;
-    font-size: 16px;
-    font-family: inherit;
-    border: none;
-    border-radius: var(--arredondamento-medio);
+    background: var(--cor-superficie-hover);
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    font: inherit;
+    font-size: .875rem;
+    cursor: pointer;
+}
+
+.botao {
+    min-height: 44px;
+    margin-top: 6px;
+    color: #fff;
+    background: var(--cor-azul-principal);
+    border: 0;
+    border-radius: 9px;
+    font: inherit;
+    font-weight: 700;
     cursor: pointer;
 }
 
 .botao:hover {
-    background-color: var(--cor-azul-hover);
+    background: var(--cor-azul-hover);
 }
 
-.campo input.invalido {
-    border: 1px solid var(--cor-sair);
-    background-color: var(--cor-vermelho-escuro);
+.botao:disabled {
+    cursor: wait;
+    opacity: .7;
 }
 
-.campo input.valido {
-    border: 1px solid var(--cor-azul-claro);
-}
-
-/* Mensagens específicas de cada campo e mensagens gerais de falha no login. */
 .erro {
-    color: var(--cor-erro);
-    font-size: 13px;
-    min-height: 16px;
     display: block;
+    color: var(--cor-erro);
+    font-size: .82rem;
 }
 
-.erro-geral {
-    text-align: center;
-    margin-top: -8px;
+.erro:empty {
+    display: none;
 }
 
 .requisitos-senha {
-    list-style: none;
-    margin: 6px 0 0 0;
-    padding: 0;
-    font-size: 12px;
-    color: var(--cor-texto-secundario);
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: 2px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    color: var(--cor-texto-secundario);
+    font-size: .78rem;
+}
+
+.requisitos-senha[hidden] {
+    display: none;
 }
 
 .requisitos-senha li::before {
     content: "○ ";
-    color: var(--cor-texto-secundario);
 }
 
 .requisitos-senha li.ok {
@@ -143,5 +215,21 @@ body {
 
 .requisitos-senha li.ok::before {
     content: "✓ ";
-    color: var(--cor-azul-claro);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--cor-azul-claro);
+    outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    .acesso {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fluxo-login {
+        display: none;
+    }
 }

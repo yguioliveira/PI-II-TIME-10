@@ -19,13 +19,13 @@ Em um time com mais de um projeto, é preciso saber o que está aberto, quem res
 - Cadastro e edição de demandas, com validação de prazo contra feriados nacionais (BrasilAPI);
 - Listagem com filtros combinados, busca e ordenação;
 - Mudança de status com histórico e comentários por demanda;
-- Dashboard por status, prioridade e tipo, com críticas, atrasadas e próximas do prazo.
+- Dashboard com gráficos de status, prazos, prioridade, tipo e projeto, que abrem a listagem filtrada, além das demandas críticas, atrasadas e próximas do prazo.
 
-<img src="docs/assets/dashboard.webp" width="100%" alt="Dashboard com cinco demandas fictícias, contagens por status, prioridade e tipo e uma demanda crítica atrasada.">
+<img src="docs/assets/dashboard.webp" width="100%" alt="Dashboard com gráficos de cinco demandas fictícias: status, prazos, prioridade, tipo e projeto.">
 
 <table>
 <tr>
-<td width="50%"><img src="docs/assets/login.webp" width="100%" alt="Tela de login com a lista de requisitos de senha."></td>
+<td width="50%"><img src="docs/assets/login.webp" width="100%" alt="Tela de login dividida entre a apresentação do sistema e o formulário de acesso."></td>
 <td width="50%"><img src="docs/assets/detalhes.webp" width="100%" alt="Detalhes de uma demanda crítica, com responsável, prazo atrasado e mudança de status."></td>
 </tr>
 <tr>
@@ -43,6 +43,7 @@ Em um time com mais de um projeto, é preciso saber o que está aberto, quem res
 - **Sessões** com cookie HttpOnly, expiração e logout;
 - **Controle de acesso** por perfil e projeto, e menu de conta;
 - **Destaque de demandas atrasadas**;
+- **Identidade visual atual** da interface, desenvolvida com auxílio do Codex e incorporada com assistência do Claude;
 - **Scripts Oracle** de criação das tabelas e carga fictícia.
 
 Listagem, cadastro, edição, detalhes e dashboard são trabalho dos colegas de equipe, com integrações minhas em alguns pontos. O histórico de commits mostra a autoria de cada parte.
@@ -98,7 +99,7 @@ PI-II-TIME-10/
 │       └── data/               # Tipos usados pelas rotas
 │
 └── frontend/
-    ├── css/                    # Estilos, um arquivo por tela
+    ├── css/                    # Estilos por tela e o tema comum (interface.css)
     ├── js/                     # Scripts de comportamento/validação, um arquivo por tela
     └── pages/                  # Telas da aplicação (login, dashboard, demandas...)
 ```
